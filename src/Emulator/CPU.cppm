@@ -38,6 +38,19 @@ export class CPU final {
             return self.m_vxRegisters.at(static_cast<int>(accessedRegister));
         }
 
+        /**
+         * @brief Retrieves the reference to the value of the I register.
+         *
+         * @return The reference to the value stored in the I register.
+         *
+         * @note The I register value should be used immediately, before any other emulator functionality is used.
+         * @note Don't write any value outside the range 0x000-0xFFF
+         */
+        decltype(auto) iRegister(this auto&& self) noexcept {
+            return (self.m_iRegister);
+        }
+
     private:
         std::array<uint8_t, static_cast<int>(VxRegister::VF) + 1> m_vxRegisters { };
+        uint16_t m_iRegister { };
 };

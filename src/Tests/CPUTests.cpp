@@ -21,3 +21,12 @@ TEST_CASE("Registers Vx can be independently read and written") {
     REQUIRE(static_cast<const CPU>(cpu).vxRegister(register1) == value1);
     REQUIRE(static_cast<const CPU>(cpu).vxRegister(register2) == value2);
 }
+
+TEST_CASE("Register I can contain 12 bits wide values") {
+    CPU cpu;
+    const uint16_t value { static_cast<uint16_t>(GENERATE(range(0, 0xFFF))) };
+    cpu.iRegister() = value;
+
+    REQUIRE(cpu.iRegister() == value);
+    REQUIRE(static_cast<const CPU>(cpu).iRegister() == value);
+}
