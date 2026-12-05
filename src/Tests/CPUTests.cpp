@@ -12,6 +12,7 @@ TEST_CASE("Registers Vx can be independently read and written") {
     const auto register1 { static_cast<VxRegister>(registerIndex1) };
     const auto register2 { static_cast<VxRegister>(GENERATE_COPY(range(registerIndex1 + 1, 16))) };
     CPU cpu;
+    CAPTURE(value1, registerIndex1);
 
     cpu.vxRegister(register1) = value1;
     cpu.vxRegister(register2) = value2;
@@ -40,6 +41,7 @@ TEST_CASE("0x6*** instructions set the value chosen on the right register") {
     const uint8_t value = GENERATE(0x00, 0xFF);
     const uint16_t instruction = 0x6000 | (registerIndex << 8) | value;
     cpu.vxRegister(reg) = initialValue;
+    CAPTURE(initialValue, registerIndex, value);
 
     cpu.execute(instruction);
 
@@ -55,6 +57,7 @@ TEST_CASE("0x7*** instructions add the value chosen to the register") {
     const uint16_t instruction = 0x7000 | (registerIndex << 8) | increment;
     const uint8_t expectedValue = initialValue + increment;
     cpu.vxRegister(reg) = initialValue;
+    CAPTURE(initialValue, registerIndex, increment);
 
     cpu.execute(instruction);
 
