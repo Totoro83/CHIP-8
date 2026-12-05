@@ -1,9 +1,20 @@
 name: CI
 
+run-name: ${{ inputs.run_name || github.event.head_commit.message || github.event.pull_request.title || inputs.commit_sha || github.sha }}
+
 on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: 'Commit SHA to verify (optional)'
+        required: false
+        type: string
+      run_name:
+        description: 'Run name (optional)'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -13,6 +24,8 @@ jobs:
     runs-on: windows-2025-vs2026
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.commit_sha }}
       - name: Configure
         run: cmake -S . -B build -G "Visual Studio 18 2026" -A x64 -DBUILD_TESTING=ON
       - name: Build
