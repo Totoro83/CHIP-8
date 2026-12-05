@@ -1,5 +1,6 @@
 module;
 #include <array>
+#include <string_view>
 #include <utility>
 export module Emulator:CPU;
 
@@ -49,6 +50,11 @@ export class CPU final {
         decltype(auto) iRegister(this auto&& self) noexcept {
             return (self.m_iRegister);
         }
+
+        /**
+         * @brief execute an instruction
+         */
+        void execute(const uint16_t instruction) noexcept;
 
     private:
         std::array<uint8_t, static_cast<int>(VxRegister::VF) + 1> m_vxRegisters { };

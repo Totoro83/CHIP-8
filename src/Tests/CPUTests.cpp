@@ -25,8 +25,20 @@ TEST_CASE("Registers Vx can be independently read and written") {
 TEST_CASE("Register I can contain 12 bits wide values") {
     CPU cpu;
     const uint16_t value { static_cast<uint16_t>(GENERATE(range(0, 0xFFF))) };
+
     cpu.iRegister() = value;
 
     REQUIRE(cpu.iRegister() == value);
     REQUIRE(static_cast<const CPU>(cpu).iRegister() == value);
+}
+
+TEST_CASE("0x6*** instructions set the value chosen on the right register") {
+    CPU cpu;
+    const uint8_t registerIndex { static_cast<uint8_t>(GENERATE(range(0, 15))) };
+    const uint8_t value { static_cast<uint8_t>(GENERATE(0x00, 0xFF)) };
+    const uint16_t instruction { static_cast<uint16_t>(0x6000 | (registerIndex << 8) | value) };
+
+    cpu.execute(instruction);
+
+    REQUIRE(cpu.vxRegister(static_cast<VxRegister>(registerIndex)) == value);
 }
