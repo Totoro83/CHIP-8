@@ -34,11 +34,29 @@ TEST_CASE("Register I can contain 12 bits wide values") {
 
 TEST_CASE("0x6*** instructions set the value chosen on the right register") {
     CPU cpu;
+    const uint8_t initialValue = GENERATE(0x00, 0x10);
     const uint8_t registerIndex = GENERATE(range(0, 15));
+    const auto reg = static_cast<VxRegister>(registerIndex);
     const uint8_t value = GENERATE(0x00, 0xFF);
     const uint16_t instruction = 0x6000 | (registerIndex << 8) | value;
+    cpu.vxRegister(reg) = initialValue;
 
     cpu.execute(instruction);
 
-    REQUIRE(cpu.vxRegister(static_cast<VxRegister>(registerIndex)) == value);
+    REQUIRE(cpu.vxRegister(reg) == value);
+}
+
+TEST_CASE("0x7*** instructions add the value chosen to the register") {
+    CPU cpu;
+    const uint8_t initialValue = GENERATE(0x00, 0x10);
+    const uint8_t registerIndex = GENERATE(range(0, 15));
+    const auto reg = static_cast<VxRegister>(registerIndex);
+    const uint8_t increment = GENERATE(0x10, 0x20);
+    const uint16_t instruction = 0x7000 | (registerIndex << 8) | increment;
+    const uint8_t expectedValue = initialValue + increment;
+    cpu.vxRegister(reg) = initialValue;
+
+    cpu.execute(instruction);
+
+    REQUIRE(cpu.vxRegister(reg) == expectedValue);
 }
