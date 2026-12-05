@@ -17,7 +17,12 @@ void CPU::execute(const uint16_t instruction) noexcept {
         case 0x8: {
             const auto reg1 { static_cast<VxRegister>((instruction >> 8) & 0xF) };
             const auto reg2 { static_cast<VxRegister>((instruction >> 4) & 0xF) };
-            vxRegister(reg1) = vxRegister(reg1) | vxRegister(reg2);
+            const uint8_t type = instruction & 0xF;
+            if (type == 0x1) {
+                vxRegister(reg1) |= vxRegister(reg2);
+            } else {
+                vxRegister(reg1) &= vxRegister(reg2);
+            }
             break;
         }
     }
