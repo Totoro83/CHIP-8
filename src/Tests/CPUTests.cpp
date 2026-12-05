@@ -63,3 +63,22 @@ TEST_CASE("0x7*** instructions add the value chosen to the register") {
 
     REQUIRE(cpu.vxRegister(reg) == expectedValue);
 }
+
+TEST_CASE("0x8**1 instructions calculate the bitwise-or result of two registers") {
+    CPU cpu;
+    const uint8_t register1Index = GENERATE(0, 15);
+    const auto register1 = static_cast<VxRegister>(register1Index);
+    const uint8_t register2Index = GENERATE(1, 2);
+    const auto register2 = static_cast<VxRegister>(register2Index);
+    const uint8_t value1 = GENERATE(0x00, 0xFF);
+    const uint8_t value2 = GENERATE(0x00, 0xFF);
+    const uint16_t instruction = 0x8001 | (register1Index << 8) | (register2Index << 4);
+    const uint8_t expectedValue = value1 | value2;
+    cpu.vxRegister(register1) = value1;
+    cpu.vxRegister(register2) = value2;
+    CAPTURE(register1Index, register2Index, value1, value2);
+
+    cpu.execute(instruction);
+
+    REQUIRE(cpu.vxRegister(register1) == expectedValue);
+}

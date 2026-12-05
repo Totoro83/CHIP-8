@@ -3,11 +3,22 @@ module Emulator;
 import :CPU;
 
 void CPU::execute(const uint16_t instruction) noexcept {
-    const uint8_t opcode = static_cast<uint8_t>((instruction >> 12) & 0xFF);
-    const auto reg { static_cast<VxRegister>((instruction >> 8) & 0xF) };
-    const uint8_t value { static_cast<uint8_t>(instruction & 0xFF) };
-    if (opcode == 0x7)
-        vxRegister(reg) += value;
-    else
-        vxRegister(reg) = value;
+    switch ((instruction >> 12) & 0xF) {
+        case 0x6: {
+            const auto reg { static_cast<VxRegister>((instruction >> 8) & 0xF) };
+            vxRegister(reg) = instruction & 0xFF;
+            break;
+        }
+        case 0x7: {
+            const auto reg { static_cast<VxRegister>((instruction >> 8) & 0xF) };
+            vxRegister(reg) += instruction & 0xFF;
+            break;
+        }
+        case 0x8: {
+            const auto reg1 { static_cast<VxRegister>((instruction >> 8) & 0xF) };
+            const auto reg2 { static_cast<VxRegister>((instruction >> 4) & 0xF) };
+            vxRegister(reg1) = vxRegister(reg1) | vxRegister(reg2);
+            break;
+        }
+    }
 }
