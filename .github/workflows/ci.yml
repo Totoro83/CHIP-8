@@ -1,6 +1,6 @@
 name: CI
 
-run-name: ${{ inputs.run_name || github.event.head_commit.message || github.event.pull_request.title || inputs.commit_sha || github.sha }}
+run-name: ${{ inputs.run_name }}
 
 on:
   push:
