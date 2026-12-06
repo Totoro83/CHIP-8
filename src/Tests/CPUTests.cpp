@@ -105,25 +105,55 @@ TEST_CASE("Bitwise instruction tests") {
     }
 }
 
-TEST_CASE("0x8**4 instructions calculate the sum of two registers with carry") {
+TEST_CASE("Arithmetic instruction tests") {
     CPU cpu;
     const uint8_t register1Index = GENERATE(0, 14, 15);
-    const auto register1 = static_cast<VxRegister>(register1Index);
     const uint8_t register2Index = GENERATE(1, 2);
+    const auto register1 = static_cast<VxRegister>(register1Index);
     const auto register2 = static_cast<VxRegister>(register2Index);
     const uint8_t value1 = GENERATE(0x00, 0x10, 0xFF);
     const uint8_t value2 = GENERATE(0x00, 0x10, 0xFF);
-    const uint16_t instruction = 0x8004 | (register1Index << 8) | (register2Index << 4);
-    const uint8_t expectedValue = value1 + value2;
-    const uint8_t expectedCarry = value1 + value2 > 0xFF ? 1 : 0;
     cpu.vxRegister(register1) = value1;
     cpu.vxRegister(register2) = value2;
     CAPTURE(register1Index, register2Index, value1, value2);
 
-    cpu.execute(instruction);
+    SECTION("0x8**4 instructions calculate the sum of two registers with carry") {
+        const uint16_t instruction = 0x8004 | (register1Index << 8) | (register2Index << 4);
+        const uint8_t expectedValue = value1 + value2;
+        const uint8_t expectedCarry = value1 + value2 > 0xFF ? 1 : 0;
 
-    if (register1 != VxRegister::VF) {
-        REQUIRE(cpu.vxRegister(register1) == expectedValue);
+        cpu.execute(instruction);
+
+        if (register1 != VxRegister::VF) {
+            REQUIRE(cpu.vxRegister(register1) == expectedValue);
+        }
+        REQUIRE(cpu.vxRegister(VxRegister::VF) == expectedCarry);
     }
-    REQUIRE(cpu.vxRegister(VxRegister::VF) == expectedCarry);
+
+    SECTION("0x8**5 instructions calculate the difference of two registers with borrow") {
+        const uint16_t instruction = 0x8005 | (register1Index << 8) | (register2Index << 4);
+        const uint8_t expectedValue = value1 - value2;
+        const uint8_t expectedBorrow = value1 < value2 ? 1 : 0;
+
+        cpu.execute(instruction);
+
+        if (register1 != VxRegister::VF) {
+            REQUIRE(cpu.vxRegister(register1) == expectedValue);
+        }
+        REQUIRE(cpu.vxRegister(VxRegister::VF) == expectedBorrow);
+    }
+
+    SECTION("0x8**6 instructions right-shifts one register while saving the discarded bit") {
+        const uint16_t instruction = 0x8006 | (register1Index << 8) | (register2Index << 4);
+        const uint8_t expectedValue = value2 >> 1;
+        const uint8_t discardedBit = value2 & 0x01;
+
+        cpu.execute(instruction);
+
+        if (register1 != VxRegister::VF) {
+            REQUIRE(cpu.vxRegister(register1) == expectedValue);
+        }
+        REQUIRE(cpu.vxRegister(register2) == value2);
+        REQUIRE(cpu.vxRegister(VxRegister::VF) == discardedBit);
+    }
 }
