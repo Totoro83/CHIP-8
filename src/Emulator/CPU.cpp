@@ -54,5 +54,11 @@ void CPU::executeBinaryOperation(const BinaryOperation operation,
         case BinaryOperation::Xor:
             vxRegister(register1) ^= vxRegister(register2);
             break;
+        case BinaryOperation::Add:
+            const auto value1 = vxRegister(register1);
+            const auto value2 = vxRegister(register2);
+            vxRegister(register1) += vxRegister(register2);
+            vxRegister(VxRegister::VF) = value1 + value2 > 0xFF ? 1 : 0;
+            break;
     }
 }

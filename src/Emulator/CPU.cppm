@@ -60,7 +60,8 @@ export class CPU final {
         enum class BinaryOperation {
             Or = 0x1,
             And = 0x2,
-            Xor = 0x3
+            Xor = 0x3,
+            Add = 0x4,
         };
 
         void executeBinaryOperation(BinaryOperation operation, VxRegister register1, VxRegister register2);

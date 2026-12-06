@@ -120,3 +120,26 @@ TEST_CASE("0x8**3 instructions calculate the bitwise-xor result of two registers
 
     REQUIRE(cpu.vxRegister(register1) == expectedValue);
 }
+
+TEST_CASE("0x8**4 instructions calculate the sum of two registers with carry") {
+    CPU cpu;
+    const uint8_t register1Index = GENERATE(0, 14, 15);
+    const auto register1 = static_cast<VxRegister>(register1Index);
+    const uint8_t register2Index = GENERATE(1, 2);
+    const auto register2 = static_cast<VxRegister>(register2Index);
+    const uint8_t value1 = GENERATE(0x00, 0x10, 0xFF);
+    const uint8_t value2 = GENERATE(0x00, 0x10, 0xFF);
+    const uint16_t instruction = 0x8004 | (register1Index << 8) | (register2Index << 4);
+    const uint8_t expectedValue = value1 + value2;
+    const uint8_t expectedCarry = value1 + value2 > 0xFF ? 1 : 0;
+    cpu.vxRegister(register1) = value1;
+    cpu.vxRegister(register2) = value2;
+    CAPTURE(register1Index, register2Index, value1, value2);
+
+    cpu.execute(instruction);
+
+    if (register1 != VxRegister::VF) {
+        REQUIRE(cpu.vxRegister(register1) == expectedValue);
+    }
+    REQUIRE(cpu.vxRegister(VxRegister::VF) == expectedCarry);
+}
