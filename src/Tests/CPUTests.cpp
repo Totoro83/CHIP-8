@@ -25,7 +25,7 @@ TEST_CASE("Registers Vx can be independently read and written") {
 
 TEST_CASE("Register I can contain 12 bits wide values") {
     CPU cpu;
-    const uint16_t value = GENERATE(range(0, 0xFFF));
+    const uint16_t value = GENERATE(0, 0xFFF);
 
     cpu.iRegister() = value;
 
