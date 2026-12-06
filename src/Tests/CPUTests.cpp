@@ -64,6 +64,24 @@ TEST_CASE("Constant instruction tests") {
     }
 }
 
+TEST_CASE("0x8**0 instructions assign the value of one register to another") {
+    CPU cpu;
+    const uint8_t register1Index = GENERATE(0, 15);
+    const uint8_t register2Index = GENERATE(1, 2);
+    const auto register1 = static_cast<VxRegister>(register1Index);
+    const auto register2 = static_cast<VxRegister>(register2Index);
+    const uint8_t initialValue = GENERATE(0x00, 0x10);
+    const uint8_t targetValue = GENERATE(0x00, 0x20);
+    const uint16_t instruction = 0x8000 | (register1Index << 8) | (register2Index << 4);
+    CAPTURE(register1Index, register2Index, initialValue, targetValue);
+    cpu.vxRegister(register1) = initialValue;
+    cpu.vxRegister(register2) = targetValue;
+
+    cpu.execute(instruction);
+
+    REQUIRE(cpu.vxRegister(register1) == targetValue);
+}
+
 TEST_CASE("Bitwise instruction tests") {
     CPU cpu;
     const uint8_t register1Index = GENERATE(0, 15);

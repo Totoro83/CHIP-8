@@ -47,6 +47,9 @@ void CPU::executeBinaryOperation(const BinaryOperation operation,
     const auto value1 = vxRegister(register1);
     const auto value2 = vxRegister(register2);
     switch (operation) {
+        case BinaryOperation::Assign:
+            vxRegister(register1) = value2;
+            break;
         case BinaryOperation::Or:
             vxRegister(register1) |= vxRegister(register2);
             break;

@@ -58,6 +58,7 @@ export class CPU final {
 
     private:
         enum class BinaryOperation {
+            Assign = 0x0,
             Or = 0x1,
             And = 0x2,
             Xor = 0x3,
