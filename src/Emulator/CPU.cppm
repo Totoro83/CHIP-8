@@ -68,7 +68,7 @@ export class CPU final {
             ShiftLeft = 0xE,
         };
 
-        void executeBinaryOperation(BinaryOperation operation, VxRegister register1, VxRegister register2);
+        void executeBinaryOperation(BinaryOperation operation, VxRegister register1, VxRegister register2) noexcept;
 
         std::array<uint8_t, static_cast<int>(VxRegister::VF) + 1> m_vxRegisters { };
         uint16_t m_iRegister { };
