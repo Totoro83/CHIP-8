@@ -40,8 +40,8 @@ void Interpreter::execute(const uint16_t instruction) noexcept {
 }
 
 void Interpreter::executeBinaryOperation(const BinaryOperation operation,
-                                 const VxRegister register1,
-                                 const VxRegister register2) noexcept {
+                                         const VxRegister register1,
+                                         const VxRegister register2) noexcept {
     const auto value1 = vxRegister(register1);
     const auto value2 = vxRegister(register2);
     switch (operation) {

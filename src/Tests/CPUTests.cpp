@@ -202,3 +202,25 @@ TEST_CASE("Arithmetic instruction tests") {
         REQUIRE(interpreter.vxRegister(VxRegister::VF) == discardedBit);
     }
 }
+
+TEST_CASE("It is possible to store data in the main memory") {
+    Interpreter interpreter;
+    const uint8_t value1 = GENERATE(0x00, 0x01, 0xFF);
+    const uint8_t value2 = GENERATE(0x00, 0x01, 0xFF);
+    const uint16_t address1 = GENERATE(0x00, 0xFFF);
+    const uint16_t address2 = GENERATE(0x01, 0xFFE);
+    CAPTURE(value1, value2, address1, address2);
+
+    interpreter.memoryCell(address1) = value1;
+    interpreter.memoryCell(address2) = value2;
+
+    REQUIRE(interpreter.memoryCell(address1) == value1);
+    REQUIRE(interpreter.memoryCell(address2) == value2);
+}
+
+TEST_CASE("If a not existing memory location is accessed, an exception is thrown") {
+    Interpreter interpreter;
+    constexpr uint16_t address = 0x1000;
+
+    REQUIRE_THROWS_AS(interpreter.memoryCell(address), std::out_of_range);
+}

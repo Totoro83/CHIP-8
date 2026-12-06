@@ -51,6 +51,19 @@ export class Interpreter final {
         }
 
         /**
+         * @brief Retrieves the reference to the value of the memory cell at the specified address.
+         *
+         * @return The reference to the value stored in the memory cell at the specified address.
+         *
+         * @throws std::out_of_range if the address is out of range (greater than 0xFFF).
+         *
+         * @note The memory cell value should be used immediately, before any other interpreter functionality is used.
+         */
+        decltype(auto) memoryCell(this auto&& self, const uint16_t address) {
+            return self.m_memory.at(address);
+        }
+
+        /**
          * @brief execute an instruction
          */
         void execute(uint16_t instruction) noexcept;
@@ -71,5 +84,6 @@ export class Interpreter final {
         void executeBinaryOperation(BinaryOperation operation, VxRegister register1, VxRegister register2) noexcept;
 
         std::array<uint8_t, static_cast<int>(VxRegister::VF) + 1> m_vxRegisters { };
+        std::array<uint8_t, 0x1000> m_memory { };
         uint16_t m_iRegister { };
 };
