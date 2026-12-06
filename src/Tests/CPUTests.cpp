@@ -33,92 +33,76 @@ TEST_CASE("Register I can contain 12 bits wide values") {
     REQUIRE(static_cast<const CPU>(cpu).iRegister() == value);
 }
 
-TEST_CASE("0x6*** instructions set the value chosen on the right register") {
+TEST_CASE("Constant instruction tests") {
     CPU cpu;
     const uint8_t initialValue = GENERATE(0x00, 0x10);
     const uint8_t registerIndex = GENERATE(range(0, 15));
     const auto reg = static_cast<VxRegister>(registerIndex);
-    const uint8_t value = GENERATE(0x00, 0xFF);
-    const uint16_t instruction = 0x6000 | (registerIndex << 8) | value;
+    CAPTURE(initialValue, registerIndex);
+
     cpu.vxRegister(reg) = initialValue;
-    CAPTURE(initialValue, registerIndex, value);
 
-    cpu.execute(instruction);
+    SECTION("0x6*** instructions set the value chosen on the right register") {
+        const uint8_t value = GENERATE(0x00, 0xFF);
+        const uint16_t instruction = 0x6000 | (registerIndex << 8) | value;
+        CAPTURE(value);
 
-    REQUIRE(cpu.vxRegister(reg) == value);
+        cpu.execute(instruction);
+
+        REQUIRE(cpu.vxRegister(reg) == value);
+    }
+
+    SECTION("0x7*** instructions add the value chosen to the register") {
+        const uint8_t increment = GENERATE(0x10, 0x20);
+        const uint16_t instruction = 0x7000 | (registerIndex << 8) | increment;
+        const uint8_t expectedValue = initialValue + increment;
+        CAPTURE(increment);
+
+        cpu.execute(instruction);
+
+        REQUIRE(cpu.vxRegister(reg) == expectedValue);
+    }
 }
 
-TEST_CASE("0x7*** instructions add the value chosen to the register") {
-    CPU cpu;
-    const uint8_t initialValue = GENERATE(0x00, 0x10);
-    const uint8_t registerIndex = GENERATE(range(0, 15));
-    const auto reg = static_cast<VxRegister>(registerIndex);
-    const uint8_t increment = GENERATE(0x10, 0x20);
-    const uint16_t instruction = 0x7000 | (registerIndex << 8) | increment;
-    const uint8_t expectedValue = initialValue + increment;
-    cpu.vxRegister(reg) = initialValue;
-    CAPTURE(initialValue, registerIndex, increment);
-
-    cpu.execute(instruction);
-
-    REQUIRE(cpu.vxRegister(reg) == expectedValue);
-}
-
-TEST_CASE("0x8**1 instructions calculate the bitwise-or result of two registers") {
+TEST_CASE("Bitwise instruction tests") {
     CPU cpu;
     const uint8_t register1Index = GENERATE(0, 15);
-    const auto register1 = static_cast<VxRegister>(register1Index);
     const uint8_t register2Index = GENERATE(1, 2);
+    const auto register1 = static_cast<VxRegister>(register1Index);
     const auto register2 = static_cast<VxRegister>(register2Index);
     const uint8_t value1 = GENERATE(0x00, 0xFF);
     const uint8_t value2 = GENERATE(0x00, 0xFF);
-    const uint16_t instruction = 0x8001 | (register1Index << 8) | (register2Index << 4);
-    const uint8_t expectedValue = value1 | value2;
-    cpu.vxRegister(register1) = value1;
-    cpu.vxRegister(register2) = value2;
     CAPTURE(register1Index, register2Index, value1, value2);
 
-    cpu.execute(instruction);
-
-    REQUIRE(cpu.vxRegister(register1) == expectedValue);
-}
-
-TEST_CASE("0x8**2 instructions calculate the bitwise-and result of two registers") {
-    CPU cpu;
-    const uint8_t register1Index = GENERATE(0, 15);
-    const auto register1 = static_cast<VxRegister>(register1Index);
-    const uint8_t register2Index = GENERATE(1, 2);
-    const auto register2 = static_cast<VxRegister>(register2Index);
-    const uint8_t value1 = GENERATE(0x00, 0xFF);
-    const uint8_t value2 = GENERATE(0x00, 0xFF);
-    const uint16_t instruction = 0x8002 | (register1Index << 8) | (register2Index << 4);
-    const uint8_t expectedValue = value1 & value2;
     cpu.vxRegister(register1) = value1;
     cpu.vxRegister(register2) = value2;
-    CAPTURE(register1Index, register2Index, value1, value2);
 
-    cpu.execute(instruction);
+    SECTION("0x8**1 instructions calculate the bitwise-or result of two registers") {
+        const uint16_t instruction = 0x8001 | (register1Index << 8) | (register2Index << 4);
+        const uint8_t expectedValue = value1 | value2;
 
-    REQUIRE(cpu.vxRegister(register1) == expectedValue);
-}
+        cpu.execute(instruction);
 
-TEST_CASE("0x8**3 instructions calculate the bitwise-xor result of two registers") {
-    CPU cpu;
-    const uint8_t register1Index = GENERATE(0, 15);
-    const auto register1 = static_cast<VxRegister>(register1Index);
-    const uint8_t register2Index = GENERATE(1, 2);
-    const auto register2 = static_cast<VxRegister>(register2Index);
-    const uint8_t value1 = GENERATE(0x00, 0xFF);
-    const uint8_t value2 = GENERATE(0x00, 0xFF);
-    const uint16_t instruction = 0x8003 | (register1Index << 8) | (register2Index << 4);
-    const uint8_t expectedValue = value1 ^ value2;
-    cpu.vxRegister(register1) = value1;
-    cpu.vxRegister(register2) = value2;
-    CAPTURE(register1Index, register2Index, value1, value2);
+        REQUIRE(cpu.vxRegister(register1) == expectedValue);
+    }
 
-    cpu.execute(instruction);
+    SECTION("0x8**2 instructions calculate the bitwise-and result of two registers") {
+        const uint16_t instruction = 0x8002 | (register1Index << 8) | (register2Index << 4);
+        const uint8_t expectedValue = value1 & value2;
 
-    REQUIRE(cpu.vxRegister(register1) == expectedValue);
+        cpu.execute(instruction);
+
+        REQUIRE(cpu.vxRegister(register1) == expectedValue);
+    }
+
+    SECTION("0x8**3 instructions calculate the bitwise-xor result of two registers") {
+        const uint16_t instruction = 0x8003 | (register1Index << 8) | (register2Index << 4);
+        const uint8_t expectedValue = value1 ^ value2;
+
+        cpu.execute(instruction);
+
+        REQUIRE(cpu.vxRegister(register1) == expectedValue);
+    }
 }
 
 TEST_CASE("0x8**4 instructions calculate the sum of two registers with carry") {
