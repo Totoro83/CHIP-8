@@ -3,7 +3,7 @@
 ## Purpose
 
 The main purpose of this project is to refresh my somewhat rusty C++ knowledge and practice the language's new features.
-That's why I decided to build a CHIP-8 emulator. It is a manageable project, perfect for brushing up on the language
+That's why I decided to build a CHIP-8 interpreter. It is a manageable project, perfect for brushing up on the language
 and learning without spending too much time.
 
 I decided to use C++23 because it is currently the latest version of the language that is widely supported. In certain
@@ -15,7 +15,7 @@ emerge as I progress.
 ## Scope
 
 I haven't yet decided how much I want to implement. My first goal is to build an MVP and then decide whether I want to
-continue with additional features. In the MVP, I'd like to have a working emulator with the following features:
+continue with additional features. In the MVP, I'd like to have a working interpreter with the following features:
 
 - ROM loading
 - Full support for the original CHIP-8 instruction set

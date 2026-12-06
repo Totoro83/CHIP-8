@@ -4,8 +4,8 @@ This directory contains the architectural decisions made during the development 
 
 ## Index
 
-| ID     | Title                                        | Status   | Date       |
-|--------|----------------------------------------------|----------|------------|
-| [0001] | Separate Emulator Core into a Static Library | Accepted | 2026-12-02 |
+| ID     | Title                                           | Status   | Date       |
+|--------|-------------------------------------------------|----------|------------|
+| [0001] | Separate Interpreter Core into a Static Library | Accepted | 2026-12-02 |
 
-[0001]: ADR-0001%20-%20Separate%20Emulator%20Core%20into%20a%20Static%20Library.md
+[0001]: ADR-0001%20-%20Separate%20Interpreter%20Core%20into%20a%20Static%20Library.md

@@ -1,4 +1,4 @@
-﻿# ADR-0001: Separate Emulator Core into a Static Library
+﻿# ADR-0001: Separate Interpreter Core into a Static Library
 
 ## Date
 
@@ -18,7 +18,7 @@ Deciding now how to partition the project, even at a high level, will help reduc
 
 ## Decision
 
-Make one static library for the emulator core and one for the frontend. Further partitions may be introduced as
+Make one static library for the interpreter core and one for the frontend. Further partitions may be introduced as
 needed.
 
 ## Alternatives considered
@@ -30,8 +30,8 @@ needed.
     - Even if I choose to follow a similar architecture, depending on the size of the presenter or view model, it might
       be better to keep them in the same library and separate them only logically.
 - The project could remain in a single library, with no partitions.
-    - This does not seem like a bad idea; in fact, the project is small enough. But the separation between the emulator
-      and the rest is so natural and clear that it seems ideal to keep them separate.
+    - This does not seem like a bad idea; in fact, the project is small enough. But the separation between the
+      interpreter and the rest is so natural and clear that it seems ideal to keep them separate.
     - I could decide to have different interfaces (for example for WebAssembly), and in that case it could be useful to
       have interchangeable frontends. At the moment it is hard to say if I would need multiple frontends for this
       purpose, though, so this is a weaker argument at this stage.
@@ -42,9 +42,9 @@ needed.
 
 ## Consequences
 
-- The frontend can't access implementation details of the emulator core.
-- The emulator core can be built and tested independently, if needed.
-- Clear interfaces between the emulator core and the frontend must be maintained.
+- The frontend can't access implementation details of the interpreter core.
+- The interpreter core can be built and tested independently, if needed.
+- Clear interfaces between the interpreter core and the frontend must be maintained.
     - This introduces some complexity of their interaction.
     - It also improves modularity and separation of concerns.
 - Additional build configuration is required.

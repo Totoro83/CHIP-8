@@ -1,8 +1,7 @@
 module;
 #include <array>
-#include <string_view>
 #include <utility>
-export module Emulator:CPU;
+export module Interpreter;
 
 export enum class VxRegister {
     V0 = 0,
@@ -24,16 +23,16 @@ export enum class VxRegister {
 };
 
 /**
- * @brief The class representing the GPU of the emulator.
+ * @brief The class representing the interpreter.
  */
-export class CPU final {
+export class Interpreter final {
     public:
         /**
          * @brief Retrieves the reference to the value of the specified Vx register.
          *
          * @return The reference to the value stored in the specified Vx register.
          *
-         * @note the register value should be used immediately, before any other emulator functionality is used
+         * @note the register value should be used immediately, before any other interpreter functionality is used
          */
         decltype(auto) vxRegister(this auto&& self, const VxRegister accessedRegister) noexcept {
             return self.m_vxRegisters.at(static_cast<int>(accessedRegister));
@@ -44,7 +43,7 @@ export class CPU final {
          *
          * @return The reference to the value stored in the I register.
          *
-         * @note The I register value should be used immediately, before any other emulator functionality is used.
+         * @note The I register value should be used immediately, before any other interpreter functionality is used.
          * @note Don't write any value outside the range 0x000-0xFFF
          */
         decltype(auto) iRegister(this auto&& self) noexcept {

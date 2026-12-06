@@ -1,6 +1,4 @@
-module Emulator;
-
-import :CPU;
+module Interpreter;
 
 namespace {
     enum class InstructionPart {
@@ -19,7 +17,7 @@ namespace {
     }
 }
 
-void CPU::execute(const uint16_t instruction) noexcept {
+void Interpreter::execute(const uint16_t instruction) noexcept {
     switch (getNibble(instruction, InstructionPart::Bits12To15)) {
         case 0x6: {
             const auto reg { getRegister(instruction, InstructionPart::Bits8To11) };
@@ -41,7 +39,7 @@ void CPU::execute(const uint16_t instruction) noexcept {
     }
 }
 
-void CPU::executeBinaryOperation(const BinaryOperation operation,
+void Interpreter::executeBinaryOperation(const BinaryOperation operation,
                                  const VxRegister register1,
                                  const VxRegister register2) noexcept {
     const auto value1 = vxRegister(register1);

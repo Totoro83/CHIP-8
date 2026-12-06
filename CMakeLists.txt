@@ -1,18 +1,18 @@
 cmake_minimum_required(VERSION 3.28)
-project(Chip_8_Emulator CXX)
+project(CHIP-8 CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 
-# Emulator library
-file(GLOB_RECURSE EMULATOR_SOURCES CONFIGURE_DEPENDS
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/Emulator/*.cpp")
-add_library(Emulator STATIC ${EMULATOR_SOURCES})
+# Interpreter library
+file(GLOB_RECURSE INTERPRETER_SOURCES CONFIGURE_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/Interpreter/*.cpp")
+add_library(Interpreter STATIC ${INTERPRETER_SOURCES})
 
-file(GLOB_RECURSE EMULATOR_MODULES CONFIGURE_DEPENDS
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/Emulator/*.cppm")
-target_sources(Emulator PUBLIC FILE_SET CXX_MODULES FILES ${EMULATOR_MODULES})
+file(GLOB_RECURSE INTERPRETER_MODULES CONFIGURE_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/Interpreter/*.cppm")
+target_sources(Interpreter PUBLIC FILE_SET CXX_MODULES FILES ${INTERPRETER_MODULES})
 
-target_include_directories(Emulator PUBLIC src/Emulator)
+target_include_directories(Interpreter PUBLIC src/Interpreter)
 
 # UI library
 file(GLOB_RECURSE UI_SOURCES CONFIGURE_DEPENDS
@@ -24,11 +24,11 @@ file(GLOB_RECURSE UI_MODULES CONFIGURE_DEPENDS
 target_sources(UI PUBLIC FILE_SET CXX_MODULES FILES ${UI_MODULES})
 
 target_include_directories(UI PUBLIC src/UI)
-target_link_libraries(UI PUBLIC Emulator)
+target_link_libraries(UI PUBLIC Interpreter)
 
 # Executable
-add_executable(Chip_8_Emulator src/main.cpp)
-target_link_libraries(Chip_8_Emulator PRIVATE UI Emulator)
+add_executable(CHIP-8 src/main.cpp)
+target_link_libraries(CHIP-8 PRIVATE UI Interpreter)
 
 # Tests
 include(CTest)
@@ -49,6 +49,6 @@ if (BUILD_TESTING)
             "${CMAKE_CURRENT_SOURCE_DIR}/src/Tests/*.cppm")
     add_executable(Tests ${TEST_SOURCES})
     target_sources(Tests PRIVATE FILE_SET CXX_MODULES FILES ${TEST_MODULES})
-    target_link_libraries(Tests PRIVATE UI Emulator Catch2::Catch2WithMain)
+    target_link_libraries(Tests PRIVATE UI Interpreter Catch2::Catch2WithMain)
     add_test(NAME Tests COMMAND Tests)
 endif ()
