@@ -156,4 +156,18 @@ TEST_CASE("Arithmetic instruction tests") {
         REQUIRE(cpu.vxRegister(register2) == value2);
         REQUIRE(cpu.vxRegister(VxRegister::VF) == discardedBit);
     }
+
+    SECTION("0x8**E instructions left-shifts one register while saving the discarded bit") {
+        const uint16_t instruction = 0x800E | (register1Index << 8) | (register2Index << 4);
+        const uint8_t expectedValue = value2 << 1;
+        const uint8_t discardedBit = value2 & 0x80 ? 1 : 0;
+
+        cpu.execute(instruction);
+
+        if (register1 != VxRegister::VF) {
+            REQUIRE(cpu.vxRegister(register1) == expectedValue);
+        }
+        REQUIRE(cpu.vxRegister(register2) == value2);
+        REQUIRE(cpu.vxRegister(VxRegister::VF) == discardedBit);
+    }
 }

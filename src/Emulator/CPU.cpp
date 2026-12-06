@@ -74,5 +74,11 @@ void CPU::executeBinaryOperation(const BinaryOperation operation,
             vxRegister(VxRegister::VF) = value2 & 0x01;
             break;
         }
+        case BinaryOperation::ShiftLeft: {
+            const auto value2 = vxRegister(register2);
+            vxRegister(register1) = value2 << 1;
+            vxRegister(VxRegister::VF) = value2 & 0x80 ? 1 : 0;
+            break;
+        }
     }
 }

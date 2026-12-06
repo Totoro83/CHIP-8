@@ -64,6 +64,7 @@ export class CPU final {
             Add = 0x4,
             Subtract = 0x5,
             ShiftRight = 0x6,
+            ShiftLeft = 0xE,
         };
 
         void executeBinaryOperation(BinaryOperation operation, VxRegister register1, VxRegister register2);
