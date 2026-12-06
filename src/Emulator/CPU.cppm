@@ -54,9 +54,17 @@ export class CPU final {
         /**
          * @brief execute an instruction
          */
-        void execute(const uint16_t instruction) noexcept;
+        void execute(uint16_t instruction) noexcept;
 
     private:
+        enum class BinaryOperation {
+            Or = 0x1,
+            And = 0x2,
+            Xor = 0x3
+        };
+
+        void executeBinaryOperation(BinaryOperation operation, VxRegister register1, VxRegister register2);
+
         std::array<uint8_t, static_cast<int>(VxRegister::VF) + 1> m_vxRegisters { };
         uint16_t m_iRegister { };
 };

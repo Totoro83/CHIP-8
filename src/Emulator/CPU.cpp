@@ -34,18 +34,25 @@ void CPU::execute(const uint16_t instruction) noexcept {
         case 0x8: {
             const auto reg1 { getRegister(instruction, InstructionPart::Bits8To11) };
             const auto reg2 { getRegister(instruction, InstructionPart::Bits4to7) };
-            switch (getNibble(instruction, InstructionPart::Bits0To3)) {
-                case 0x1:
-                    vxRegister(reg1) |= vxRegister(reg2);
-                    break;
-                case 0x2:
-                    vxRegister(reg1) &= vxRegister(reg2);
-                    break;
-                case 0x3:
-                    vxRegister(reg1) ^= vxRegister(reg2);
-                    break;
-            }
+            const auto operation = static_cast<BinaryOperation>(getNibble(instruction, InstructionPart::Bits0To3));
+            executeBinaryOperation(operation, reg1, reg2);
             break;
         }
+    }
+}
+
+void CPU::executeBinaryOperation(const BinaryOperation operation,
+                                 const VxRegister register1,
+                                 const VxRegister register2) {
+    switch (operation) {
+        case BinaryOperation::Or:
+            vxRegister(register1) |= vxRegister(register2);
+            break;
+        case BinaryOperation::And:
+            vxRegister(register1) &= vxRegister(register2);
+            break;
+        case BinaryOperation::Xor:
+            vxRegister(register1) ^= vxRegister(register2);
+            break;
     }
 }
