@@ -143,7 +143,7 @@ TEST_CASE("Arithmetic instruction tests") {
         REQUIRE(cpu.vxRegister(VxRegister::VF) == expectedBorrow);
     }
 
-    SECTION("0x8**6 instructions right-shifts one register while saving the discarded bit") {
+    SECTION("0x8**6 instructions right-shifts one register value while saving the discarded bit") {
         const uint16_t instruction = 0x8006 | (register1Index << 8) | (register2Index << 4);
         const uint8_t expectedValue = value2 >> 1;
         const uint8_t discardedBit = value2 & 0x01;
@@ -170,7 +170,7 @@ TEST_CASE("Arithmetic instruction tests") {
         REQUIRE(cpu.vxRegister(VxRegister::VF) == expectedBorrow);
     }
 
-    SECTION("0x8**E instructions left-shifts one register while saving the discarded bit") {
+    SECTION("0x8**E instructions left-shifts one register value while saving the discarded bit") {
         const uint16_t instruction = 0x800E | (register1Index << 8) | (register2Index << 4);
         const uint8_t expectedValue = value2 << 1;
         const uint8_t discardedBit = value2 & 0x80 ? 1 : 0;
