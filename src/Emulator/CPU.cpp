@@ -44,6 +44,8 @@ void CPU::execute(const uint16_t instruction) noexcept {
 void CPU::executeBinaryOperation(const BinaryOperation operation,
                                  const VxRegister register1,
                                  const VxRegister register2) {
+    const auto value1 = vxRegister(register1);
+    const auto value2 = vxRegister(register2);
     switch (operation) {
         case BinaryOperation::Or:
             vxRegister(register1) |= vxRegister(register2);
@@ -54,38 +56,25 @@ void CPU::executeBinaryOperation(const BinaryOperation operation,
         case BinaryOperation::Xor:
             vxRegister(register1) ^= vxRegister(register2);
             break;
-        case BinaryOperation::Add: {
-            const auto value1 = vxRegister(register1);
-            const auto value2 = vxRegister(register2);
+        case BinaryOperation::Add:
             vxRegister(register1) += vxRegister(register2);
             vxRegister(VxRegister::VF) = value1 + value2 > 0xFF ? 1 : 0;
             break;
-        }
-        case BinaryOperation::Subtract: {
-            const auto value1 = vxRegister(register1);
-            const auto value2 = vxRegister(register2);
+        case BinaryOperation::Subtract:
             vxRegister(register1) -= value2;
             vxRegister(VxRegister::VF) = value1 < value2 ? 1 : 0;
             break;
-        }
-        case BinaryOperation::ShiftRight: {
-            const auto value2 = vxRegister(register2);
+        case BinaryOperation::ShiftRight:
             vxRegister(register1) = value2 >> 1;
             vxRegister(VxRegister::VF) = value2 & 0x01;
             break;
-        }
-        case BinaryOperation::ShiftLeft: {
-            const auto value2 = vxRegister(register2);
+        case BinaryOperation::ShiftLeft:
             vxRegister(register1) = value2 << 1;
             vxRegister(VxRegister::VF) = value2 & 0x80 ? 1 : 0;
             break;
-        }
-        case BinaryOperation::SubtractInverted: {
-            const auto value1 = vxRegister(register1);
-            const auto value2 = vxRegister(register2);
+        case BinaryOperation::SubtractInverted:
             vxRegister(register1) = value2 - value1;
             vxRegister(VxRegister::VF) = value2 < value1 ? 1 : 0;
             break;
-        }
     }
 }
