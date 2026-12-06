@@ -30,8 +30,6 @@ export class Interpreter final {
         /**
          * @brief Retrieves the reference to the value of the specified Vx register.
          *
-         * @return The reference to the value stored in the specified Vx register.
-         *
          * @note the register value should be used immediately, before any other interpreter functionality is used
          */
         decltype(auto) vxRegister(this auto&& self, const VxRegister accessedRegister) noexcept {
@@ -40,8 +38,6 @@ export class Interpreter final {
 
         /**
          * @brief Retrieves the reference to the value of the I register.
-         *
-         * @return The reference to the value stored in the I register.
          *
          * @note The I register value should be used immediately, before any other interpreter functionality is used.
          * @note Don't write any value outside the range 0x000-0xFFF
@@ -52,8 +48,6 @@ export class Interpreter final {
 
         /**
          * @brief Retrieves the reference to the value of the memory cell at the specified address.
-         *
-         * @return The reference to the value stored in the memory cell at the specified address.
          *
          * @throws std::out_of_range if the address is out of range (greater than 0xFFF).
          *
