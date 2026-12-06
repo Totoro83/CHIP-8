@@ -130,7 +130,7 @@ TEST_CASE("Arithmetic instruction tests") {
         REQUIRE(cpu.vxRegister(VxRegister::VF) == expectedCarry);
     }
 
-    SECTION("0x8**5 instructions calculate the difference of two registers with borrow") {
+    SECTION("0x8**5 instructions calculate the difference between two registers with borrow") {
         const uint16_t instruction = 0x8005 | (register1Index << 8) | (register2Index << 4);
         const uint8_t expectedValue = value1 - value2;
         const uint8_t expectedBorrow = value1 < value2 ? 1 : 0;
@@ -155,6 +155,19 @@ TEST_CASE("Arithmetic instruction tests") {
         }
         REQUIRE(cpu.vxRegister(register2) == value2);
         REQUIRE(cpu.vxRegister(VxRegister::VF) == discardedBit);
+    }
+
+    SECTION("0x8**7 instructions calculate the difference between two registers inverting the registers") {
+        const uint16_t instruction = 0x8007 | (register1Index << 8) | (register2Index << 4);
+        const uint8_t expectedValue = value2 - value1;
+        const uint8_t expectedBorrow = value2 < value1 ? 1 : 0;
+
+        cpu.execute(instruction);
+
+        if (register1 != VxRegister::VF) {
+            REQUIRE(cpu.vxRegister(register1) == expectedValue);
+        }
+        REQUIRE(cpu.vxRegister(VxRegister::VF) == expectedBorrow);
     }
 
     SECTION("0x8**E instructions left-shifts one register while saving the discarded bit") {
