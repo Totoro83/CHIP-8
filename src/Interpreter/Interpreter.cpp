@@ -15,15 +15,15 @@ namespace {
         StoreInIRegister = 0xA
     };
 
-    int getNibble(uint16_t instruction, InstructionPart part) {
+    int getNibble(const uint16_t instruction, InstructionPart part) noexcept {
         return (instruction >> static_cast<uint8_t>(part)) & 0xF;
     }
 
-    VxRegister getRegister(const uint16_t instruction, const InstructionPart part) {
+    VxRegister getRegister(const uint16_t instruction, const InstructionPart part) noexcept {
         return static_cast<VxRegister>(getNibble(instruction, part));
     }
 
-    InstructionCategory GetInstructionCategory(const uint16_t instruction) {
+    InstructionCategory GetInstructionCategory(const uint16_t instruction) noexcept {
         return static_cast<InstructionCategory>(getNibble(instruction, InstructionPart::Bits12To15));
     }
 }
