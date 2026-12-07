@@ -36,6 +36,11 @@ void Interpreter::execute(const uint16_t instruction) noexcept {
             executeBinaryOperation(operation, reg1, reg2);
             break;
         }
+        case 0xA: {
+            const auto address { instruction & 0xFFF };
+            iRegister() = address;
+            break;
+        }
     }
 }
 
