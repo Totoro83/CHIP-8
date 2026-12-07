@@ -12,7 +12,8 @@ namespace {
         StoreInVxRegister = 0x6,
         AddToVxRegister = 0x7,
         BinaryOperation = 0x8,
-        StoreInIRegister = 0xA
+        StoreInIRegister = 0xA,
+        InputOutput = 0xF
     };
 
     int getNibble(const uint16_t instruction, InstructionPart part) noexcept {
@@ -52,6 +53,10 @@ void Interpreter::execute(const uint16_t instruction) noexcept {
             iRegister() = address;
             break;
         }
+        case InstructionCategory::InputOutput:
+            const auto reg { getRegister(instruction, InstructionPart::Bits8To11) };
+            iRegister() += vxRegister(reg);
+            break;
     }
 }
 
