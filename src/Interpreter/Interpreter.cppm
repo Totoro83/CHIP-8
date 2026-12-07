@@ -57,6 +57,11 @@ export class Interpreter final {
             return self.m_memory.at(address);
         }
 
+        decltype(auto) dataRange(this auto&& self) noexcept {
+            constexpr size_t dataStart = 0x200;
+            return std::ranges::subrange(self.m_memory.begin() + dataStart, self.m_memory.end());
+        }
+
         /**
          * @brief execute an instruction
          */
