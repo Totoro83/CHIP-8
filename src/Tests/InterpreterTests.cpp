@@ -259,13 +259,13 @@ TEST_CASE("0xA*** instructions load an address in the I register") {
     REQUIRE(interpreter.iRegister() == address);
 }
 
-TEST_CASE("0xFXE1 instructions increment the I register by the amount of a Vx register") {
+TEST_CASE("0xF*1E instructions increment the I register by the amount of a Vx register") {
     Interpreter interpreter;
     const uint16_t initialAddress = GENERATE(0x00F, 0x0FF);
     const uint8_t increment = GENERATE(0x00, 0xFF);
     const uint8_t registerIndex = GENERATE(0x0, 0xF);
     const auto reg = static_cast<VxRegister>(registerIndex);
-    const uint16_t instruction = 0xF0E1 | registerIndex << 8;
+    const uint16_t instruction = 0xF01E | registerIndex << 8;
     const uint16_t expectedAddress = initialAddress + increment;
     CAPTURE(initialAddress, increment);
     interpreter.iRegister() = initialAddress;
