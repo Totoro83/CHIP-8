@@ -8,6 +8,13 @@ namespace {
         Bits12To15 = 12
     };
 
+    enum class InstructionCategory {
+        StoreInVxRegister = 0x6,
+        AddToVxRegister = 0x7,
+        BinaryOperation = 0x8,
+        StoreInIRegister = 0xA
+    };
+
     int getNibble(uint16_t instruction, InstructionPart part) {
         return (instruction >> static_cast<uint8_t>(part)) & 0xF;
     }
@@ -15,28 +22,32 @@ namespace {
     VxRegister getRegister(const uint16_t instruction, const InstructionPart part) {
         return static_cast<VxRegister>(getNibble(instruction, part));
     }
+
+    InstructionCategory GetInstructionCategory(const uint16_t instruction) {
+        return static_cast<InstructionCategory>(getNibble(instruction, InstructionPart::Bits12To15));
+    }
 }
 
 void Interpreter::execute(const uint16_t instruction) noexcept {
-    switch (getNibble(instruction, InstructionPart::Bits12To15)) {
-        case 0x6: {
+    switch (GetInstructionCategory(instruction)) {
+        case InstructionCategory::StoreInVxRegister: {
             const auto reg { getRegister(instruction, InstructionPart::Bits8To11) };
             vxRegister(reg) = instruction & 0xFF;
             break;
         }
-        case 0x7: {
+        case InstructionCategory::AddToVxRegister: {
             const auto reg { getRegister(instruction, InstructionPart::Bits8To11) };
             vxRegister(reg) += instruction & 0xFF;
             break;
         }
-        case 0x8: {
+        case InstructionCategory::BinaryOperation: {
             const auto reg1 { getRegister(instruction, InstructionPart::Bits8To11) };
             const auto reg2 { getRegister(instruction, InstructionPart::Bits4to7) };
             const auto operation = static_cast<BinaryOperation>(getNibble(instruction, InstructionPart::Bits0To3));
             executeBinaryOperation(operation, reg1, reg2);
             break;
         }
-        case 0xA: {
+        case InstructionCategory::StoreInIRegister: {
             const auto address { instruction & 0xFFF };
             iRegister() = address;
             break;
