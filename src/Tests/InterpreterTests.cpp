@@ -14,7 +14,7 @@ import UI;
 TEST_CASE("Registers Vx can be independently read and written") {
     const uint8_t value1 = GENERATE(1, 2);
     const uint8_t value2 = 2 - value1;
-    const uint8_t registerIndex1 = GENERATE(range(0, 15));
+    const auto registerIndex1 = GENERATE(range(0, 15));
     const auto register1 { static_cast<VxRegister>(registerIndex1) };
     const auto register2 { static_cast<VxRegister>(GENERATE_COPY(range(registerIndex1 + 1, 16))) };
     Interpreter interpreter;
@@ -79,7 +79,7 @@ TEST_CASE("It is possible to load a rom using ranges") {
 TEST_CASE("Constant instruction tests") {
     Interpreter interpreter;
     const uint8_t initialValue = GENERATE(0x00, 0x10);
-    const uint8_t registerIndex = GENERATE(range(0, 15));
+    const auto registerIndex = GENERATE(range(0, 15));
     const auto reg = static_cast<VxRegister>(registerIndex);
     CAPTURE(initialValue, registerIndex);
 
@@ -109,8 +109,8 @@ TEST_CASE("Constant instruction tests") {
 
 TEST_CASE("0x8**0 instructions assign the value of one register to another") {
     Interpreter interpreter;
-    const uint8_t register1Index = GENERATE(0, 15);
-    const uint8_t register2Index = GENERATE(1, 2);
+    const auto register1Index = GENERATE(0, 15);
+    const auto register2Index = GENERATE(1, 2);
     const auto register1 = static_cast<VxRegister>(register1Index);
     const auto register2 = static_cast<VxRegister>(register2Index);
     const uint8_t initialValue = GENERATE(0x00, 0x10);
@@ -127,8 +127,8 @@ TEST_CASE("0x8**0 instructions assign the value of one register to another") {
 
 TEST_CASE("Bitwise instruction tests") {
     Interpreter interpreter;
-    const uint8_t register1Index = GENERATE(0, 15);
-    const uint8_t register2Index = GENERATE(1, 2);
+    const auto register1Index = GENERATE(0, 15);
+    const auto register2Index = GENERATE(1, 2);
     const auto register1 = static_cast<VxRegister>(register1Index);
     const auto register2 = static_cast<VxRegister>(register2Index);
     const uint8_t value1 = GENERATE(0x00, 0xFF);
@@ -168,8 +168,8 @@ TEST_CASE("Bitwise instruction tests") {
 
 TEST_CASE("Arithmetic instruction tests") {
     Interpreter interpreter;
-    const uint8_t register1Index = GENERATE(0, 14, 15);
-    const uint8_t register2Index = GENERATE(1, 2);
+    const auto register1Index = GENERATE(0, 14, 15);
+    const auto register2Index = GENERATE(1, 2);
     const auto register1 = static_cast<VxRegister>(register1Index);
     const auto register2 = static_cast<VxRegister>(register2Index);
     const uint8_t value1 = GENERATE(0x00, 0x10, 0xFF);
