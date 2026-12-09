@@ -131,18 +131,18 @@ void Interpreter::executeInputOutputOperation(const InputOutputOperation operati
 
 void Interpreter::copyBetweenRegistersAndMemory(const MemoryCopyDirection direction,
                                                 const VxRegister lastRegister) noexcept {
-    const uint16_t address = iRegister();
     const uint16_t memorySize = m_memory.size();
+    const uint16_t address = std::min(iRegister(), memorySize);
 
     auto copy = [this, address, lastRegister](auto source, auto destination) {
-        const auto availableMemory = address >= memorySize ? 0 : memorySize - address;
+        const auto availableMemory = memorySize - address;
         const auto elementCount = std::min(static_cast<uint16_t>(lastRegister) + 1, availableMemory);
         std::ranges::copy(std::ranges::subrange(source, source + elementCount), destination);
         iRegister() += elementCount;
     };
 
     const auto registers = m_vxRegisters.begin();
-    const auto memory = m_memory.begin() + std::min(address, memorySize);
+    const auto memory = m_memory.begin() + address;
     if (direction == MemoryCopyDirection::ToMemory) {
         copy(registers, memory);
     } else {
