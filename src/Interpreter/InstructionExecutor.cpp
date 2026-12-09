@@ -1,5 +1,6 @@
-module;
+﻿module;
 #include <algorithm>
+#include <cstdint>
 #include <ranges>
 module Interpreter;
 
@@ -41,16 +42,16 @@ namespace {
     }
 }
 
-void Interpreter::execute(const uint16_t instruction) noexcept {
+void InstructionExecutor::execute(const uint16_t instruction) noexcept {
     switch (GetInstructionCategory(instruction)) {
         case InstructionCategory::StoreInVxRegister: {
             const auto reg { getRegister(instruction, InstructionNibblePart::Bits8To11) };
-            vxRegister(reg) = instruction & 0xFF;
+            m_registers.vx(reg) = instruction & 0xFF;
             break;
         }
         case InstructionCategory::AddToVxRegister: {
             const auto reg { getRegister(instruction, InstructionNibblePart::Bits8To11) };
-            vxRegister(reg) += instruction & 0xFF;
+            m_registers.vx(reg) += instruction & 0xFF;
             break;
         }
         case InstructionCategory::BinaryOperation: {
@@ -63,7 +64,7 @@ void Interpreter::execute(const uint16_t instruction) noexcept {
         }
         case InstructionCategory::StoreInIRegister: {
             const auto address { instruction & 0xFFF };
-            iRegister() = address;
+            m_registers.i() = address;
             break;
         }
         case InstructionCategory::InputOutput:
@@ -74,51 +75,52 @@ void Interpreter::execute(const uint16_t instruction) noexcept {
     }
 }
 
-void Interpreter::executeBinaryOperation(const BinaryOperation operation,
-                                         const VxRegister register1,
-                                         const VxRegister register2) noexcept {
-    const auto value1 = vxRegister(register1);
-    const auto value2 = vxRegister(register2);
+void InstructionExecutor::executeBinaryOperation(const BinaryOperation operation,
+                                                 const VxRegister register1,
+                                                 const VxRegister register2) noexcept {
+    const auto value1 = m_registers.vx(register1);
+    const auto value2 = m_registers.vx(register2);
     switch (operation) {
         case BinaryOperation::Assign:
-            vxRegister(register1) = value2;
+            m_registers.vx(register1) = value2;
             break;
         case BinaryOperation::Or:
-            vxRegister(register1) |= vxRegister(register2);
+            m_registers.vx(register1) |= m_registers.vx(register2);
             break;
         case BinaryOperation::And:
-            vxRegister(register1) &= vxRegister(register2);
+            m_registers.vx(register1) &= m_registers.vx(register2);
             break;
         case BinaryOperation::Xor:
-            vxRegister(register1) ^= vxRegister(register2);
+            m_registers.vx(register1) ^= m_registers.vx(register2);
             break;
         case BinaryOperation::Add:
-            vxRegister(register1) += vxRegister(register2);
-            vxRegister(VxRegister::VF) = value1 + value2 > 0xFF ? 1 : 0;
+            m_registers.vx(register1) += m_registers.vx(register2);
+            m_registers.vx(VxRegister::VF) = value1 + value2 > 0xFF ? 1 : 0;
             break;
         case BinaryOperation::Subtract:
-            vxRegister(register1) -= value2;
-            vxRegister(VxRegister::VF) = value1 < value2 ? 1 : 0;
+            m_registers.vx(register1) -= value2;
+            m_registers.vx(VxRegister::VF) = value1 < value2 ? 1 : 0;
             break;
         case BinaryOperation::ShiftRight:
-            vxRegister(register1) = value2 >> 1;
-            vxRegister(VxRegister::VF) = value2 & 0x01;
+            m_registers.vx(register1) = value2 >> 1;
+            m_registers.vx(VxRegister::VF) = value2 & 0x01;
             break;
         case BinaryOperation::ShiftLeft:
-            vxRegister(register1) = value2 << 1;
-            vxRegister(VxRegister::VF) = value2 & 0x80 ? 1 : 0;
+            m_registers.vx(register1) = value2 << 1;
+            m_registers.vx(VxRegister::VF) = value2 & 0x80 ? 1 : 0;
             break;
         case BinaryOperation::SubtractInverted:
-            vxRegister(register1) = value2 - value1;
-            vxRegister(VxRegister::VF) = value2 < value1 ? 1 : 0;
+            m_registers.vx(register1) = value2 - value1;
+            m_registers.vx(VxRegister::VF) = value2 < value1 ? 1 : 0;
             break;
     }
 }
 
-void Interpreter::executeInputOutputOperation(const InputOutputOperation operation, const VxRegister reg) noexcept {
+void InstructionExecutor::executeInputOutputOperation(const InputOutputOperation operation,
+                                                      const VxRegister reg) noexcept {
     switch (operation) {
         case InputOutputOperation::IncrementIRegister:
-            iRegister() += vxRegister(reg);
+            m_registers.i() += m_registers.vx(reg);
             break;
         case InputOutputOperation::StoreInMemory:
             copyBetweenRegistersAndMemory(MemoryCopyDirection::ToMemory, reg);
@@ -127,28 +129,28 @@ void Interpreter::executeInputOutputOperation(const InputOutputOperation operati
             copyBetweenRegistersAndMemory(MemoryCopyDirection::ToRegister, reg);
             break;
         case InputOutputOperation::GetDigitSpriteAddress:
-            iRegister() = vxRegister(reg) * 5;
+            m_registers.i() = m_registers.vx(reg) * 5;
             break;
     }
 }
 
-void Interpreter::copyBetweenRegistersAndMemory(const MemoryCopyDirection direction,
-                                                const VxRegister lastRegister) noexcept {
+void InstructionExecutor::copyBetweenRegistersAndMemory(const MemoryCopyDirection direction,
+                                                        const VxRegister lastRegister) noexcept {
     const uint16_t memorySize = m_memory.size();
-    const uint16_t address = std::min(iRegister(), memorySize);
+    const uint16_t address = std::min(m_registers.i(), memorySize);
 
-    auto copy = [this, address, lastRegister](auto source, auto destination) {
+    auto copy = [this, address, lastRegister, memorySize](auto source, auto destination) {
         const auto availableMemory = memorySize - address;
         const auto elementCount = std::min(static_cast<uint16_t>(lastRegister) + 1, availableMemory);
         std::ranges::copy(std::ranges::subrange(source, source + elementCount), destination);
-        iRegister() += elementCount;
+        m_registers.i() += elementCount;
     };
 
-    const auto registers = m_vxRegisters.begin();
+    const auto regs = m_registers.getVxRange().begin();
     const auto memory = m_memory.begin() + address;
     if (direction == MemoryCopyDirection::ToMemory) {
-        copy(registers, memory);
+        copy(regs, memory);
     } else {
-        copy(memory, registers);
+        copy(memory, regs);
     }
 }

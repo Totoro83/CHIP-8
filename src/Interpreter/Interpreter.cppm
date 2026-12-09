@@ -1,26 +1,9 @@
 module;
-#include <array>
 #include <utility>
 export module Interpreter;
-
-export enum class VxRegister {
-    V0 = 0,
-    V1,
-    V2,
-    V3,
-    V4,
-    V5,
-    V6,
-    V7,
-    V8,
-    V9,
-    VA,
-    VB,
-    VC,
-    VD,
-    VE,
-    VF
-};
+export import :Registers;
+export import :Memory;
+export import :InstructionExecutor;
 
 /**
  * @brief The class representing the interpreter.
@@ -33,7 +16,7 @@ export class Interpreter final {
          * @note the register value should be used immediately, before any other interpreter functionality is used
          */
         decltype(auto) vxRegister(this auto&& self, const VxRegister accessedRegister) noexcept {
-            return self.m_vxRegisters.at(static_cast<int>(accessedRegister));
+            return self.m_registers.vx(accessedRegister);
         }
 
         /**
@@ -43,7 +26,7 @@ export class Interpreter final {
          * @note Don't write any value outside the range 0x000-0xFFF
          */
         decltype(auto) iRegister(this auto&& self) noexcept {
-            return (self.m_iRegister);
+            return self.m_registers.i();
         }
 
         /**
@@ -57,15 +40,22 @@ export class Interpreter final {
             return self.m_memory.at(address);
         }
 
+        /**
+         * @brief Retrieves the range of memory cells where the application resides.
+         *
+         * @note The range should be used immediately, before any other interpreter functionality is used.
+         */
         decltype(auto) dataRange(this auto&& self) noexcept {
-            constexpr size_t dataStart = 0x200;
-            return std::ranges::subrange(self.m_memory.begin() + dataStart, self.m_memory.end());
+            return self.m_memory.getDataRange();
         }
 
         /**
          * @brief execute an instruction
          */
-        void execute(uint16_t instruction) noexcept;
+        void execute(const uint16_t instruction) noexcept {
+            auto executor = InstructionExecutor { m_registers, m_memory };
+            executor.execute(instruction);
+        }
 
     private:
         enum class BinaryOperation {
@@ -92,28 +82,6 @@ export class Interpreter final {
             ToRegister,
         };
 
-        void executeBinaryOperation(BinaryOperation operation, VxRegister register1, VxRegister register2) noexcept;
-        void executeInputOutputOperation(InputOutputOperation operation, VxRegister reg) noexcept;
-        void copyBetweenRegistersAndMemory(MemoryCopyDirection direction, VxRegister lastRegister) noexcept;
-
-        std::array<uint8_t, static_cast<int>(VxRegister::VF) + 1> m_vxRegisters { };
-        uint16_t m_iRegister { };
-        std::array<uint8_t, 0x1000> m_memory {
-            0xF0, 0x90, 0x90, 0x90, 0xF0,
-            0x20, 0x60, 0x20, 0x20, 0x70,
-            0xF0, 0x10, 0xF0, 0x80, 0xF0,
-            0xF0, 0x10, 0xF0, 0x10, 0xF0,
-            0x90, 0x90, 0xF0, 0x10, 0x10,
-            0xF0, 0x80, 0xF0, 0x10, 0xF0,
-            0xF0, 0x80, 0xF0, 0x90, 0xF0,
-            0xF0, 0x10, 0x20, 0x40, 0x40,
-            0xF0, 0x90, 0xF0, 0x90, 0xF0,
-            0xF0, 0x90, 0xF0, 0x10, 0xF0,
-            0xF0, 0x90, 0xF0, 0x90, 0x90,
-            0xE0, 0x90, 0xE0, 0x90, 0xE0,
-            0xF0, 0x80, 0x80, 0x80, 0xF0,
-            0xE0, 0x90, 0x90, 0x90, 0xE0,
-            0xF0, 0x80, 0xF0, 0x80, 0xF0,
-            0xF0, 0x80, 0xF0, 0x80, 0x80,
-        };
+        Registers m_registers { };
+        Memory m_memory { };
 };
