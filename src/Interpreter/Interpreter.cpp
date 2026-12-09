@@ -1,11 +1,19 @@
+module;
+#include <algorithm>
+#include <ranges>
 module Interpreter;
 
 namespace {
-    enum class InstructionPart {
+    enum class InstructionNibblePart {
         Bits0To3 = 0,
         Bits4to7 = 4,
         Bits8To11 = 8,
         Bits12To15 = 12
+    };
+
+    enum class InstructionBytePart {
+        Bits0To7 = 0,
+        //Bits8To15 = 8,
     };
 
     enum class InstructionCategory {
@@ -16,35 +24,40 @@ namespace {
         InputOutput = 0xF
     };
 
-    int getNibble(const uint16_t instruction, InstructionPart part) noexcept {
+    uint8_t getNibble(const uint16_t instruction, InstructionNibblePart part) noexcept {
         return (instruction >> static_cast<uint8_t>(part)) & 0xF;
     }
 
-    VxRegister getRegister(const uint16_t instruction, const InstructionPart part) noexcept {
+    uint8_t getByte(const uint16_t instruction, InstructionBytePart part) noexcept {
+        return (instruction >> static_cast<uint8_t>(part)) & 0xFF;
+    }
+
+    VxRegister getRegister(const uint16_t instruction, const InstructionNibblePart part) noexcept {
         return static_cast<VxRegister>(getNibble(instruction, part));
     }
 
     InstructionCategory GetInstructionCategory(const uint16_t instruction) noexcept {
-        return static_cast<InstructionCategory>(getNibble(instruction, InstructionPart::Bits12To15));
+        return static_cast<InstructionCategory>(getNibble(instruction, InstructionNibblePart::Bits12To15));
     }
 }
 
 void Interpreter::execute(const uint16_t instruction) noexcept {
     switch (GetInstructionCategory(instruction)) {
         case InstructionCategory::StoreInVxRegister: {
-            const auto reg { getRegister(instruction, InstructionPart::Bits8To11) };
+            const auto reg { getRegister(instruction, InstructionNibblePart::Bits8To11) };
             vxRegister(reg) = instruction & 0xFF;
             break;
         }
         case InstructionCategory::AddToVxRegister: {
-            const auto reg { getRegister(instruction, InstructionPart::Bits8To11) };
+            const auto reg { getRegister(instruction, InstructionNibblePart::Bits8To11) };
             vxRegister(reg) += instruction & 0xFF;
             break;
         }
         case InstructionCategory::BinaryOperation: {
-            const auto reg1 { getRegister(instruction, InstructionPart::Bits8To11) };
-            const auto reg2 { getRegister(instruction, InstructionPart::Bits4to7) };
-            const auto operation = static_cast<BinaryOperation>(getNibble(instruction, InstructionPart::Bits0To3));
+            const auto reg1 { getRegister(instruction, InstructionNibblePart::Bits8To11) };
+            const auto reg2 { getRegister(instruction, InstructionNibblePart::Bits4to7) };
+            const auto operation = static_cast<BinaryOperation>(
+                getNibble(instruction, InstructionNibblePart::Bits0To3));
             executeBinaryOperation(operation, reg1, reg2);
             break;
         }
@@ -54,8 +67,9 @@ void Interpreter::execute(const uint16_t instruction) noexcept {
             break;
         }
         case InstructionCategory::InputOutput:
-            const auto reg { getRegister(instruction, InstructionPart::Bits8To11) };
-            iRegister() += vxRegister(reg);
+            const auto type { getByte(instruction, InstructionBytePart::Bits0To7) };
+            const auto reg { static_cast<VxRegister>(getNibble(instruction, InstructionNibblePart::Bits8To11)) };
+            executeInputOutputOperation(static_cast<InputOutputOperation>(type), reg);
             break;
     }
 }
@@ -98,5 +112,24 @@ void Interpreter::executeBinaryOperation(const BinaryOperation operation,
             vxRegister(register1) = value2 - value1;
             vxRegister(VxRegister::VF) = value2 < value1 ? 1 : 0;
             break;
+    }
+}
+
+void Interpreter::executeInputOutputOperation(InputOutputOperation operation, VxRegister reg) noexcept {
+    switch (operation) {
+        case InputOutputOperation::IncrementIRegister: {
+            iRegister() += vxRegister(reg);
+            break;
+        }
+        case InputOutputOperation::StoreInMemory: {
+            const auto address = iRegister();
+            const auto availableMemory = address >= m_memory.size() ? 0 : m_memory.size() - address;
+            const auto elementCount = std::min(static_cast<size_t>(reg) + 1, availableMemory);
+            const auto registersToRead = m_vxRegisters | std::views::take(elementCount);
+            const auto memoryToWrite = m_memory.begin() + address;
+            std::ranges::copy(registersToRead, memoryToWrite);
+            iRegister() += elementCount;
+            break;
+        }
     }
 }

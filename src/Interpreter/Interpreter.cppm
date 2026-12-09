@@ -80,7 +80,13 @@ export class Interpreter final {
             ShiftLeft = 0xE,
         };
 
+        enum class InputOutputOperation {
+            IncrementIRegister = 0x1E,
+            StoreInMemory = 0x55
+        };
+
         void executeBinaryOperation(BinaryOperation operation, VxRegister register1, VxRegister register2) noexcept;
+        void executeInputOutputOperation(InputOutputOperation operation, VxRegister reg) noexcept;
 
         std::array<uint8_t, static_cast<int>(VxRegister::VF) + 1> m_vxRegisters { };
         std::array<uint8_t, 0x1000> m_memory { };

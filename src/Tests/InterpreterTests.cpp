@@ -275,3 +275,38 @@ TEST_CASE("0xF*1E instructions increment the I register by the amount of a Vx re
 
     REQUIRE(interpreter.iRegister() == expectedAddress);
 }
+
+TEST_CASE("0xF*55 instructions store Vx registers to pointed memory") {
+    using namespace std::views;
+
+    Interpreter interpreter;
+    const uint16_t initialAddress = GENERATE(0x200, 0x800);
+    const auto lastRegisterIndex = GENERATE(0x00, 0x02, 0x0F);
+    const auto startingValue = GENERATE(0x0F, 0x3F);
+    const uint16_t instruction = 0xF055 | lastRegisterIndex << 8;
+    const auto elementCount = lastRegisterIndex + 1;
+    const auto expectedSequence = iota(startingValue) | take(elementCount);
+    CAPTURE(initialAddress, lastRegisterIndex, startingValue);
+    interpreter.iRegister() = initialAddress;
+    for (const auto [regIndex, value] : enumerate(expectedSequence)) {
+        interpreter.vxRegister(static_cast<VxRegister>(regIndex)) = value;
+    }
+
+    interpreter.execute(instruction);
+
+    auto memory = iota(0, elementCount) | transform(
+        [interpreter, initialAddress](const auto offset) {
+            return interpreter.memoryCell(initialAddress + offset);
+        });
+    CHECK_THAT(memory, Catch::Matchers::RangeEquals(expectedSequence));
+    REQUIRE(interpreter.iRegister() == initialAddress + elementCount);
+}
+
+
+TEST_CASE("0xF*55 instructions run even if not enough memory is available") {
+    Interpreter interpreter;
+    constexpr uint16_t instruction = 0xF055 | 0x0F << 8;
+    interpreter.iRegister() = 0xFFF;
+
+    REQUIRE_NOTHROW(interpreter.execute(instruction));
+}
