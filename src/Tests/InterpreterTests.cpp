@@ -11,6 +11,22 @@
 import Interpreter;
 import UI;
 
+namespace {
+    decltype(auto) getMemoryRange(Interpreter& interpreter, auto start, auto size) {
+        return std::views::iota(0, static_cast<int>(size)) | std::views::transform(
+            [&interpreter, start](const auto offset) {
+                return interpreter.memoryCell(start + offset);
+            });
+    }
+
+    decltype(auto) getRegisterRange(Interpreter& interpreter, auto start, auto size) {
+        return std::views::iota(0, static_cast<int>(size)) | std::views::transform(
+            [&interpreter, start](const auto offset) {
+                return interpreter.vxRegister(static_cast<VxRegister>(start + offset));
+            });
+    }
+}
+
 TEST_CASE("Registers Vx can be independently read and written") {
     const uint8_t value1 = GENERATE(1, 2);
     const uint8_t value2 = 2 - value1;
@@ -296,10 +312,7 @@ TEST_CASE("Memory read and write instruction tests") {
 
         interpreter.execute(instruction);
 
-        auto memory = iota(0, elementCount) | transform(
-            [interpreter, initialAddress](const auto offset) {
-                return interpreter.memoryCell(initialAddress + offset);
-            });
+        auto memory = getMemoryRange(interpreter, initialAddress, elementCount);
         CHECK_THAT(memory, Catch::Matchers::RangeEquals(expectedSequence));
         REQUIRE(interpreter.iRegister() == initialAddress + elementCount);
     }
@@ -312,10 +325,7 @@ TEST_CASE("Memory read and write instruction tests") {
 
         interpreter.execute(instruction);
 
-        auto registers = iota(0, elementCount) | transform(
-            [interpreter](const auto registerIndex) {
-                return interpreter.vxRegister(static_cast<VxRegister>(registerIndex));
-            });
+        auto registers = getRegisterRange(interpreter, 0, elementCount);
         CHECK_THAT(registers, Catch::Matchers::RangeEquals(expectedSequence));
         REQUIRE(interpreter.iRegister() == initialAddress + elementCount);
     }
@@ -336,4 +346,43 @@ TEST_CASE("Memory read and write out of bound tests") {
 
         REQUIRE_NOTHROW(interpreter.execute(instruction));
     }
+}
+
+TEST_CASE("0xF*29 instructions load the address of a digit sprite") {
+    using namespace std::views;
+
+    const std::vector<std::vector<uint8_t>> digits = {
+        { 0xF0, 0x90, 0x90, 0x90, 0xF0 },
+        { 0x20, 0x60, 0x20, 0x20, 0x70 },
+        { 0xF0, 0x10, 0xF0, 0x80, 0xF0 },
+        { 0xF0, 0x10, 0xF0, 0x10, 0xF0 },
+        { 0x90, 0x90, 0xF0, 0x10, 0x10 },
+        { 0xF0, 0x80, 0xF0, 0x10, 0xF0 },
+        { 0xF0, 0x80, 0xF0, 0x90, 0xF0 },
+        { 0xF0, 0x10, 0x20, 0x40, 0x40 },
+        { 0xF0, 0x90, 0xF0, 0x90, 0xF0 },
+        { 0xF0, 0x90, 0xF0, 0x10, 0xF0 },
+        { 0xF0, 0x90, 0xF0, 0x90, 0x90 },
+        { 0xE0, 0x90, 0xE0, 0x90, 0xE0 },
+        { 0xF0, 0x80, 0x80, 0x80, 0xF0 },
+        { 0xE0, 0x90, 0x90, 0x90, 0xE0 },
+        { 0xF0, 0x80, 0xF0, 0x80, 0xF0 },
+        { 0xF0, 0x80, 0xF0, 0x80, 0x80 },
+    };
+
+    Interpreter interpreter;
+    const auto digit = GENERATE_COPY(range(0, static_cast<int>(digits.size())));
+    auto expectedSequence = digits[digit];
+    const uint8_t startingAddress = GENERATE(0x00, 0x0F);
+    const uint8_t digitRegisterIndex = GENERATE(0x0, 0xF);
+    const auto digitRegister = static_cast<VxRegister>(digitRegisterIndex);
+    const uint16_t instruction = 0xF029 | digitRegisterIndex << 8;
+    CAPTURE(digit, startingAddress, digitRegisterIndex);
+    interpreter.iRegister() = startingAddress;
+    interpreter.vxRegister(digitRegister) = digit;
+
+    interpreter.execute(instruction);
+
+    auto memory = getMemoryRange(interpreter, interpreter.iRegister(), expectedSequence.size());
+    CHECK_THAT(memory, Catch::Matchers::RangeEquals(expectedSequence));
 }

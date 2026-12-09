@@ -126,6 +126,9 @@ void Interpreter::executeInputOutputOperation(const InputOutputOperation operati
         case InputOutputOperation::ReadFromMemory:
             copyBetweenRegistersAndMemory(MemoryCopyDirection::ToRegister, reg);
             break;
+        case InputOutputOperation::GetDigitSpriteAddress:
+            iRegister() = vxRegister(reg) * 5;
+            break;
     }
 }
 
