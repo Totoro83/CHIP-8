@@ -115,21 +115,37 @@ void Interpreter::executeBinaryOperation(const BinaryOperation operation,
     }
 }
 
-void Interpreter::executeInputOutputOperation(InputOutputOperation operation, VxRegister reg) noexcept {
+void Interpreter::executeInputOutputOperation(const InputOutputOperation operation, const VxRegister reg) noexcept {
     switch (operation) {
-        case InputOutputOperation::IncrementIRegister: {
+        case InputOutputOperation::IncrementIRegister:
             iRegister() += vxRegister(reg);
             break;
-        }
-        case InputOutputOperation::StoreInMemory: {
-            const auto address = iRegister();
-            const auto availableMemory = address >= m_memory.size() ? 0 : m_memory.size() - address;
-            const auto elementCount = std::min(static_cast<size_t>(reg) + 1, availableMemory);
-            const auto registersToRead = m_vxRegisters | std::views::take(elementCount);
-            const auto memoryToWrite = m_memory.begin() + address;
-            std::ranges::copy(registersToRead, memoryToWrite);
-            iRegister() += elementCount;
+        case InputOutputOperation::StoreInMemory:
+            copyBetweenRegistersAndMemory(MemoryCopyDirection::ToMemory, reg);
             break;
-        }
+        case InputOutputOperation::ReadFromMemory:
+            copyBetweenRegistersAndMemory(MemoryCopyDirection::ToRegister, reg);
+            break;
+    }
+}
+
+void Interpreter::copyBetweenRegistersAndMemory(const MemoryCopyDirection direction,
+                                                const VxRegister lastRegister) noexcept {
+    const uint16_t address = iRegister();
+    const uint16_t memorySize = m_memory.size();
+
+    auto copy = [this, address, lastRegister](auto source, auto destination) {
+        const auto availableMemory = address >= memorySize ? 0 : memorySize - address;
+        const auto elementCount = std::min(static_cast<uint16_t>(lastRegister) + 1, availableMemory);
+        std::ranges::copy(std::ranges::subrange(source, source + elementCount), destination);
+        iRegister() += elementCount;
+    };
+
+    const auto registers = m_vxRegisters.begin();
+    const auto memory = m_memory.begin() + std::min(address, memorySize);
+    if (direction == MemoryCopyDirection::ToMemory) {
+        copy(registers, memory);
+    } else {
+        copy(memory, registers);
     }
 }

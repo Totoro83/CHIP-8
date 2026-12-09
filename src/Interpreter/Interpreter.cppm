@@ -82,11 +82,18 @@ export class Interpreter final {
 
         enum class InputOutputOperation {
             IncrementIRegister = 0x1E,
-            StoreInMemory = 0x55
+            StoreInMemory = 0x55,
+            ReadFromMemory = 0x65
+        };
+
+        enum class MemoryCopyDirection {
+            ToMemory,
+            ToRegister
         };
 
         void executeBinaryOperation(BinaryOperation operation, VxRegister register1, VxRegister register2) noexcept;
         void executeInputOutputOperation(InputOutputOperation operation, VxRegister reg) noexcept;
+        void copyBetweenRegistersAndMemory(MemoryCopyDirection direction, VxRegister lastRegister) noexcept;
 
         std::array<uint8_t, static_cast<int>(VxRegister::VF) + 1> m_vxRegisters { };
         std::array<uint8_t, 0x1000> m_memory { };
