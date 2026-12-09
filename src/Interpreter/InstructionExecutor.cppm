@@ -31,12 +31,13 @@ class InstructionExecutor final {
         InstructionExecutor(Registers& registers, Memory& memory) :
             m_registers(registers), m_memory(memory) { }
 
-        void execute(uint16_t instruction) noexcept;
+        void execute(uint16_t instruction) const noexcept;
 
     private:
-        void executeBinaryOperation(BinaryOperation operation, VxRegister register1, VxRegister register2) noexcept;
-        void executeInputOutputOperation(InputOutputOperation operation, VxRegister reg) noexcept;
-        void copyBetweenRegistersAndMemory(MemoryCopyDirection direction, VxRegister lastRegister) noexcept;
+        void executeBinaryOperation(BinaryOperation operation, VxRegister register1,
+                                    VxRegister register2) const noexcept;
+        void executeInputOutputOperation(InputOutputOperation operation, VxRegister reg) const noexcept;
+        void copyBetweenRegistersAndMemory(MemoryCopyDirection direction, VxRegister lastRegister) const noexcept;
 
         Registers& m_registers;
         Memory& m_memory;

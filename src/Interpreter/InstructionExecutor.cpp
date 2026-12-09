@@ -42,7 +42,7 @@ namespace {
     }
 }
 
-void InstructionExecutor::execute(const uint16_t instruction) noexcept {
+void InstructionExecutor::execute(const uint16_t instruction) const noexcept {
     switch (GetInstructionCategory(instruction)) {
         case InstructionCategory::StoreInVxRegister: {
             const auto reg { getRegister(instruction, InstructionNibblePart::Bits8To11) };
@@ -77,7 +77,7 @@ void InstructionExecutor::execute(const uint16_t instruction) noexcept {
 
 void InstructionExecutor::executeBinaryOperation(const BinaryOperation operation,
                                                  const VxRegister register1,
-                                                 const VxRegister register2) noexcept {
+                                                 const VxRegister register2) const noexcept {
     const auto value1 = m_registers.vx(register1);
     const auto value2 = m_registers.vx(register2);
     switch (operation) {
@@ -117,7 +117,7 @@ void InstructionExecutor::executeBinaryOperation(const BinaryOperation operation
 }
 
 void InstructionExecutor::executeInputOutputOperation(const InputOutputOperation operation,
-                                                      const VxRegister reg) noexcept {
+                                                      const VxRegister reg) const noexcept {
     switch (operation) {
         case InputOutputOperation::IncrementIRegister:
             m_registers.i() += m_registers.vx(reg);
@@ -135,7 +135,7 @@ void InstructionExecutor::executeInputOutputOperation(const InputOutputOperation
 }
 
 void InstructionExecutor::copyBetweenRegistersAndMemory(const MemoryCopyDirection direction,
-                                                        const VxRegister lastRegister) noexcept {
+                                                        const VxRegister lastRegister) const noexcept {
     const uint16_t memorySize = m_memory.size();
     const uint16_t address = std::min(m_registers.i(), memorySize);
 
