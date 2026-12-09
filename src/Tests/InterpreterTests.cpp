@@ -82,8 +82,11 @@ TEST_CASE("It is possible to load a rom using ranges") {
     const uint16_t dataSize = GENERATE(0xF, 0xFF, 0x800);
     const uint8_t startingValue = GENERATE(0x00, 0x0F);
     const uint16_t unclampedEndingValue = startingValue + dataSize;
-    const std::vector<uint8_t> data =
+    const auto data =
         std::views::iota(static_cast<uint16_t>(startingValue), unclampedEndingValue) |
+        std::views::transform([](const uint16_t value) {
+            return static_cast<uint8_t>(value);
+        }) |
         std::ranges::to<std::vector<uint8_t>>();
 
     std::ranges::copy(data, interpreter.getDataRange().begin());
