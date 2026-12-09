@@ -3,6 +3,26 @@ project(CHIP-8 CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 
+# Debug flags
+if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+    add_compile_options(
+            $<$<CONFIG:Debug>:/Od>
+            $<$<CONFIG:Debug>:/Ob0>
+            $<$<CONFIG:Debug>:/Oy->
+            $<$<CONFIG:Debug>:/GL->
+    )
+elseif (CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    add_compile_options(
+            $<$<CONFIG:Debug>:-O0>
+            $<$<CONFIG:Debug>:-fno-inline>
+            $<$<CONFIG:Debug>:-fno-optimize-sibling-calls>
+            $<$<CONFIG:Debug>:-fno-omit-frame-pointer>
+            $<$<CONFIG:Debug>:-fno-lto>
+    )
+endif ()
+
+set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_DEBUG FALSE)
+
 # Interpreter library
 file(GLOB_RECURSE INTERPRETER_SOURCES CONFIGURE_DEPENDS
         "${CMAKE_CURRENT_SOURCE_DIR}/src/Interpreter/*.cpp")

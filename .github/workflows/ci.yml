@@ -29,6 +29,6 @@ jobs:
       - name: Configure
         run: cmake -S . -B build -G "Visual Studio 18 2026" -A x64 -DBUILD_TESTING=ON
       - name: Build
-        run: cmake --build build --config Debug --parallel
+        run: cmake --build build --config RelWithDebInfo --parallel
       - name: Test
-        run: ctest --test-dir build -C Debug --output-on-failure --no-tests=error
+        run: ctest --test-dir build -C RelWithDebInfo --output-on-failure --no-tests=error
