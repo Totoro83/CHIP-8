@@ -86,9 +86,9 @@ TEST_CASE("It is possible to load a rom using ranges") {
         std::views::iota(static_cast<uint16_t>(startingValue), unclampedEndingValue) |
         std::ranges::to<std::vector<uint8_t>>();
 
-    std::ranges::copy(data, interpreter.dataRange().begin());
+    std::ranges::copy(data, interpreter.getDataRange().begin());
 
-    CHECK_THAT(data, Catch::Matchers::RangeEquals(interpreter.dataRange() | std::views::take(data.size())));
+    CHECK_THAT(data, Catch::Matchers::RangeEquals(interpreter.getDataRange() | std::views::take(data.size())));
     REQUIRE(interpreter.memoryCell(0x200) == startingValue);
 }
 

@@ -45,7 +45,7 @@ export class Interpreter final {
          *
          * @note The range should be used immediately, before any other interpreter functionality is used.
          */
-        decltype(auto) dataRange(this auto&& self) noexcept {
+        decltype(auto) getDataRange(this auto&& self) noexcept {
             return self.m_memory.getDataRange();
         }
 
