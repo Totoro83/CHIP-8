@@ -297,6 +297,73 @@ TEST_CASE("0xF*1E instructions increment the I register by the amount of a Vx re
     REQUIRE(interpreter.iRegister() == expectedAddress);
 }
 
+TEST_CASE("0xF*29 instructions load the address of a digit sprite") {
+    using namespace std::views;
+
+    const std::vector<std::vector<uint8_t>> digits = {
+        { 0xF0, 0x90, 0x90, 0x90, 0xF0 },
+        { 0x20, 0x60, 0x20, 0x20, 0x70 },
+        { 0xF0, 0x10, 0xF0, 0x80, 0xF0 },
+        { 0xF0, 0x10, 0xF0, 0x10, 0xF0 },
+        { 0x90, 0x90, 0xF0, 0x10, 0x10 },
+        { 0xF0, 0x80, 0xF0, 0x10, 0xF0 },
+        { 0xF0, 0x80, 0xF0, 0x90, 0xF0 },
+        { 0xF0, 0x10, 0x20, 0x40, 0x40 },
+        { 0xF0, 0x90, 0xF0, 0x90, 0xF0 },
+        { 0xF0, 0x90, 0xF0, 0x10, 0xF0 },
+        { 0xF0, 0x90, 0xF0, 0x90, 0x90 },
+        { 0xE0, 0x90, 0xE0, 0x90, 0xE0 },
+        { 0xF0, 0x80, 0x80, 0x80, 0xF0 },
+        { 0xE0, 0x90, 0x90, 0x90, 0xE0 },
+        { 0xF0, 0x80, 0xF0, 0x80, 0xF0 },
+        { 0xF0, 0x80, 0xF0, 0x80, 0x80 },
+    };
+
+    Interpreter interpreter;
+    const auto digit = GENERATE_COPY(range(0, static_cast<int>(digits.size())));
+    auto expectedSequence = digits[digit];
+    const uint8_t startingAddress = GENERATE(0x00, 0x0F);
+    const uint8_t digitRegisterIndex = GENERATE(0x0, 0xF);
+    const auto digitRegister = static_cast<VxRegister>(digitRegisterIndex);
+    const uint16_t instruction = 0xF029 | digitRegisterIndex << 8;
+    CAPTURE(digit, startingAddress, digitRegisterIndex);
+    interpreter.iRegister() = startingAddress;
+    interpreter.vxRegister(digitRegister) = digit;
+
+    interpreter.execute(instruction);
+
+    auto memory = getMemoryRange(interpreter, interpreter.iRegister(), expectedSequence.size());
+    CHECK_THAT(memory, Catch::Matchers::RangeEquals(expectedSequence));
+}
+
+TEST_CASE("0xF*33 instructions store the hexadecimal digits of a register in memory") {
+    Interpreter interpreter;
+    const uint16_t address = GENERATE(0x200, 0x800, 0xFFD);
+    const uint8_t digitRegisterIndex = GENERATE(0x0, 0xF);
+    const uint8_t value = GENERATE(0x0, 0xF, 0x10, 0xFF);
+    const auto digitRegister = static_cast<VxRegister>(digitRegisterIndex);
+    const uint16_t instruction = 0xF033 | digitRegisterIndex << 8;
+    CAPTURE(address, digitRegisterIndex);
+    interpreter.vxRegister(digitRegister) = value;
+    interpreter.iRegister() = address;
+
+    interpreter.execute(instruction);
+
+    const std::vector expectedSequence = { (value / 100), (value / 10 % 10), (value % 10) };
+    auto memory = getMemoryRange(interpreter, interpreter.iRegister(), expectedSequence.size());
+    CHECK_THAT(memory, Catch::Matchers::RangeEquals(expectedSequence));
+}
+
+TEST_CASE("0xF*33 instructions run even if not enough memory is available") {
+    Interpreter interpreter;
+    const uint16_t address = GENERATE(0xFFE, 0xFFF);
+    interpreter.iRegister() = address;
+    constexpr uint16_t instruction = 0xF033 | 0x0F << 8;
+    CAPTURE(address);
+
+    REQUIRE_NOTHROW(interpreter.execute(instruction));
+}
+
 TEST_CASE("Memory read and write instruction tests") {
     using namespace std::views;
     Interpreter interpreter;
@@ -351,43 +418,4 @@ TEST_CASE("Memory read and write out of bound tests") {
 
         REQUIRE_NOTHROW(interpreter.execute(instruction));
     }
-}
-
-TEST_CASE("0xF*29 instructions load the address of a digit sprite") {
-    using namespace std::views;
-
-    const std::vector<std::vector<uint8_t>> digits = {
-        { 0xF0, 0x90, 0x90, 0x90, 0xF0 },
-        { 0x20, 0x60, 0x20, 0x20, 0x70 },
-        { 0xF0, 0x10, 0xF0, 0x80, 0xF0 },
-        { 0xF0, 0x10, 0xF0, 0x10, 0xF0 },
-        { 0x90, 0x90, 0xF0, 0x10, 0x10 },
-        { 0xF0, 0x80, 0xF0, 0x10, 0xF0 },
-        { 0xF0, 0x80, 0xF0, 0x90, 0xF0 },
-        { 0xF0, 0x10, 0x20, 0x40, 0x40 },
-        { 0xF0, 0x90, 0xF0, 0x90, 0xF0 },
-        { 0xF0, 0x90, 0xF0, 0x10, 0xF0 },
-        { 0xF0, 0x90, 0xF0, 0x90, 0x90 },
-        { 0xE0, 0x90, 0xE0, 0x90, 0xE0 },
-        { 0xF0, 0x80, 0x80, 0x80, 0xF0 },
-        { 0xE0, 0x90, 0x90, 0x90, 0xE0 },
-        { 0xF0, 0x80, 0xF0, 0x80, 0xF0 },
-        { 0xF0, 0x80, 0xF0, 0x80, 0x80 },
-    };
-
-    Interpreter interpreter;
-    const auto digit = GENERATE_COPY(range(0, static_cast<int>(digits.size())));
-    auto expectedSequence = digits[digit];
-    const uint8_t startingAddress = GENERATE(0x00, 0x0F);
-    const uint8_t digitRegisterIndex = GENERATE(0x0, 0xF);
-    const auto digitRegister = static_cast<VxRegister>(digitRegisterIndex);
-    const uint16_t instruction = 0xF029 | digitRegisterIndex << 8;
-    CAPTURE(digit, startingAddress, digitRegisterIndex);
-    interpreter.iRegister() = startingAddress;
-    interpreter.vxRegister(digitRegister) = digit;
-
-    interpreter.execute(instruction);
-
-    auto memory = getMemoryRange(interpreter, interpreter.iRegister(), expectedSequence.size());
-    CHECK_THAT(memory, Catch::Matchers::RangeEquals(expectedSequence));
 }

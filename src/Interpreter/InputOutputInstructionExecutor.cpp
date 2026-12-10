@@ -19,6 +19,16 @@ namespace chip8 {
             case InputOutputOperation::GetDigitSpriteAddress:
                 m_registers.i() = m_registers.vx(reg) * 5;
                 break;
+            case InputOutputOperation::ExtractBCD: {
+                uint8_t value = m_registers.vx(reg);
+                const uint16_t address = m_registers.i();
+                for (int i = 2; i >= 0; --i) {
+                    if (m_memory.size() > address + i)
+                        m_memory.at(address + i) = value % 10;
+                    value /= 10;
+                }
+            }
+            break;
         }
     }
 

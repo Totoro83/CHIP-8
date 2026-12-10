@@ -6,6 +6,7 @@ namespace chip8 {
     enum class InputOutputOperation {
         IncrementIRegister = 0x1E,
         GetDigitSpriteAddress = 0x29,
+        ExtractBCD = 0x33,
         StoreInMemory = 0x55,
         ReadFromMemory = 0x65,
     };
