@@ -5,83 +5,85 @@ export import :Registers;
 export import :Memory;
 export import :InstructionExecutor;
 
-/**
- * @brief The class representing the interpreter.
- */
-export class Interpreter final {
-    public:
-        /**
-         * @brief Retrieves the reference to the value of the specified Vx register.
-         *
-         * @note the register value should be used immediately, before any other interpreter functionality is used
-         */
-        decltype(auto) vxRegister(this auto&& self, const VxRegister accessedRegister) noexcept {
-            return self.m_registers.vx(accessedRegister);
-        }
+namespace chip8 {
+    /**
+     * @brief The class representing the interpreter.
+     */
+    export class Interpreter final {
+        public:
+            /**
+             * @brief Retrieves the reference to the value of the specified Vx register.
+             *
+             * @note the register value should be used immediately, before any other interpreter functionality is used
+             */
+            decltype(auto) vxRegister(this auto&& self, const VxRegister accessedRegister) noexcept {
+                return self.m_registers.vx(accessedRegister);
+            }
 
-        /**
-         * @brief Retrieves the reference to the value of the I register.
-         *
-         * @note The I register value should be used immediately, before any other interpreter functionality is used.
-         * @note Don't write any value outside the range 0x000-0xFFF
-         */
-        decltype(auto) iRegister(this auto&& self) noexcept {
-            return self.m_registers.i();
-        }
+            /**
+             * @brief Retrieves the reference to the value of the I register.
+             *
+             * @note The I register value should be used immediately, before any other interpreter functionality is used.
+             * @note Don't write any value outside the range 0x000-0xFFF
+             */
+            decltype(auto) iRegister(this auto&& self) noexcept {
+                return self.m_registers.i();
+            }
 
-        /**
-         * @brief Retrieves the reference to the value of the memory cell at the specified address.
-         *
-         * @throws std::out_of_range if the address is out of range (greater than 0xFFF).
-         *
-         * @note The memory cell value should be used immediately, before any other interpreter functionality is used.
-         */
-        decltype(auto) memoryCell(this auto&& self, const uint16_t address) {
-            return self.m_memory.at(address);
-        }
+            /**
+             * @brief Retrieves the reference to the value of the memory cell at the specified address.
+             *
+             * @throws std::out_of_range if the address is out of range (greater than 0xFFF).
+             *
+             * @note The memory cell value should be used immediately, before any other interpreter functionality is used.
+             */
+            decltype(auto) memoryCell(this auto&& self, const uint16_t address) {
+                return self.m_memory.at(address);
+            }
 
-        /**
-         * @brief Retrieves the range of memory cells where the application resides.
-         *
-         * @note The range should be used immediately, before any other interpreter functionality is used.
-         */
-        decltype(auto) getDataRange(this auto&& self) noexcept {
-            return self.m_memory.getDataRange();
-        }
+            /**
+             * @brief Retrieves the range of memory cells where the application resides.
+             *
+             * @note The range should be used immediately, before any other interpreter functionality is used.
+             */
+            decltype(auto) getDataRange(this auto&& self) noexcept {
+                return self.m_memory.getDataRange();
+            }
 
-        /**
-         * @brief execute an instruction
-         */
-        void execute(const uint16_t instruction) noexcept {
-            auto executor = InstructionExecutor { m_registers, m_memory };
-            executor.execute(instruction);
-        }
+            /**
+             * @brief execute an instruction
+             */
+            void execute(const uint16_t instruction) noexcept {
+                auto executor = InstructionExecutor { m_registers, m_memory };
+                executor.execute(instruction);
+            }
 
-    private:
-        enum class BinaryOperation {
-            Assign = 0x0,
-            Or = 0x1,
-            And = 0x2,
-            Xor = 0x3,
-            Add = 0x4,
-            Subtract = 0x5,
-            ShiftRight = 0x6,
-            SubtractInverted = 0x7,
-            ShiftLeft = 0xE,
-        };
+        private:
+            enum class BinaryOperation {
+                Assign = 0x0,
+                Or = 0x1,
+                And = 0x2,
+                Xor = 0x3,
+                Add = 0x4,
+                Subtract = 0x5,
+                ShiftRight = 0x6,
+                SubtractInverted = 0x7,
+                ShiftLeft = 0xE,
+            };
 
-        enum class InputOutputOperation {
-            IncrementIRegister = 0x1E,
-            GetDigitSpriteAddress = 0x29,
-            StoreInMemory = 0x55,
-            ReadFromMemory = 0x65,
-        };
+            enum class InputOutputOperation {
+                IncrementIRegister = 0x1E,
+                GetDigitSpriteAddress = 0x29,
+                StoreInMemory = 0x55,
+                ReadFromMemory = 0x65,
+            };
 
-        enum class MemoryCopyDirection {
-            ToMemory,
-            ToRegister,
-        };
+            enum class MemoryCopyDirection {
+                ToMemory,
+                ToRegister,
+            };
 
-        Registers m_registers { };
-        Memory m_memory { };
-};
+            Registers m_registers { };
+            Memory m_memory { };
+    };
+}

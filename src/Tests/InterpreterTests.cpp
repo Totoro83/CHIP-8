@@ -11,6 +11,8 @@
 import Interpreter;
 import UI;
 
+using namespace chip8;
+
 namespace {
     decltype(auto) getMemoryRange(Interpreter& interpreter, auto start, auto size) {
         return std::views::iota(0, static_cast<int>(size)) | std::views::transform(
