@@ -3,6 +3,12 @@ project(CHIP-8 CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 
+# Warnings are errors
+add_compile_options(
+        $<$<CXX_COMPILER_ID:MSVC>:/WX>
+        $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Werror>
+)
+
 # Debug flags
 if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
     add_compile_options(
