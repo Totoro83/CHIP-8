@@ -1,0 +1,24 @@
+﻿export module Interpreter:BinaryInstructionExecutor;
+import :Registers;
+
+enum class BinaryOperation {
+    Assign = 0x0,
+    Or = 0x1,
+    And = 0x2,
+    Xor = 0x3,
+    Add = 0x4,
+    Subtract = 0x5,
+    ShiftRight = 0x6,
+    SubtractInverted = 0x7,
+    ShiftLeft = 0xE,
+};
+
+class BinaryInstructionExecutor final {
+    public:
+        explicit BinaryInstructionExecutor(Registers& registers) : m_registers(registers) { }
+
+        void execute(BinaryOperation operation, VxRegister register1, VxRegister register2) const noexcept;
+
+    private:
+        Registers& m_registers;
+};
