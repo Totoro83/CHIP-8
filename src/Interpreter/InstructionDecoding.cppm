@@ -1,0 +1,31 @@
+﻿module;
+#include <cstdint>
+export module Interpreter:InstructionDecoding;
+import :Registers;
+
+namespace chip8 {
+    enum class InstructionNibblePart {
+        Bits0To3 = 0,
+        Bits4to7 = 4,
+        Bits8To11 = 8,
+        Bits12To15 = 12
+    };
+
+    enum class InstructionBytePart {
+        Bits0To7 = 0,
+        Bits8To15 = 8,
+    };
+
+    enum class InstructionCategory {
+        StoreInVxRegister = 0x6,
+        AddToVxRegister = 0x7,
+        BinaryOperation = 0x8,
+        StoreInIRegister = 0xA,
+        InputOutput = 0xF
+    };
+
+    uint8_t getNibble(uint16_t instruction, InstructionNibblePart part) noexcept;
+    uint8_t getByte(uint16_t instruction, InstructionBytePart part) noexcept;
+    VxRegister getRegister(uint16_t instruction, InstructionNibblePart part) noexcept;
+    InstructionCategory GetInstructionCategory(uint16_t instruction) noexcept;
+}
