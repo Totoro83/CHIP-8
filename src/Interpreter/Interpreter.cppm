@@ -52,6 +52,12 @@ namespace chip8 {
                 return self.m_memory.getDataRange();
             }
 
+            /**
+             * @brief Retrieves the reference to the value of the program counter.
+             *
+             * @note The program counter value should be used immediately, before any other interpreter functionality
+             *       is used.
+             */
             decltype(auto) programCounter(this auto&& self) noexcept {
                 return self.m_registers.programCounter();
             }
@@ -64,6 +70,9 @@ namespace chip8 {
                 executor(instruction);
             }
 
+            /**
+             * @brief fetch and execute an instruction, advancing the program counter accordingly
+             */
             void fetchAndExecute() noexcept {
                 const auto pc = programCounter();
                 const uint16_t instruction = memoryCell(pc) << 8 | memoryCell(pc + 1);
