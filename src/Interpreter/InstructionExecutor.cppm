@@ -3,12 +3,27 @@ import :Memory;
 import :Registers;
 
 namespace chip8 {
+    /**
+     * @brief Specifies additional effects during the normal fetch-and-execute cycle.
+     */
+    export enum class AdditionalInstructionEffect {
+        /**
+         * @brief No additional effect.
+         */
+        None,
+
+        /**
+         * @brief Skip the next instruction.
+         */
+        SkipNextInstruction,
+    };
+
     class InstructionExecutor final {
         public:
             InstructionExecutor(Registers& registers, Memory& memory) :
                 m_registers(registers), m_memory(memory) { }
 
-            void operator()(uint16_t instruction) const noexcept;
+            AdditionalInstructionEffect operator()(uint16_t instruction) const noexcept;
 
         private:
             Registers& m_registers;

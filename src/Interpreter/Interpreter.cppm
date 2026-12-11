@@ -63,20 +63,24 @@ namespace chip8 {
             }
 
             /**
-             * @brief execute an instruction
+             * @brief Execute an instruction
+             *
+             * @return Additional effects during the normal fetch-and-execute cycle.
              */
-            void execute(const uint16_t instruction) noexcept {
+            AdditionalInstructionEffect execute(const uint16_t instruction) noexcept {
                 const auto executor = InstructionExecutor { m_registers, m_memory };
-                executor(instruction);
+                return executor(instruction);
             }
 
             /**
-             * @brief fetch and execute an instruction, advancing the program counter accordingly
+             * @brief Fetch and execute an instruction, advancing the program counter accordingly
              */
             void fetchAndExecute() noexcept {
                 const auto pc = programCounter();
                 const uint16_t instruction = memoryCell(pc) << 8 | memoryCell(pc + 1);
-                execute(instruction);
+                const auto additionalEffect = execute(instruction);
+                if (additionalEffect == AdditionalInstructionEffect::SkipNextInstruction)
+                    m_registers.programCounter() += 2;
                 m_registers.programCounter() += 2;
             }
 

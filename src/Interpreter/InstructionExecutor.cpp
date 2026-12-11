@@ -1,15 +1,20 @@
 ﻿module;
-#include <algorithm>
 #include <cstdint>
-#include <ranges>
 module Interpreter;
 import :BinaryInstructionExecutor;
 import :InputOutputInstructionExecutor;
 import :InstructionDecoding;
 
 namespace chip8 {
-    void InstructionExecutor::operator()(const uint16_t instruction) const noexcept {
+    AdditionalInstructionEffect InstructionExecutor::operator()(const uint16_t instruction) const noexcept {
         switch (GetInstructionCategory(instruction)) {
+            case InstructionCategory::SkipIfEqual: {
+                const auto value = getByte(instruction, InstructionBytePart::Bits0To7);
+                const auto reg = getRegister(instruction, InstructionNibblePart::Bits8To11);
+                if (m_registers.vx(reg) == value)
+                    return AdditionalInstructionEffect::SkipNextInstruction;
+                break;
+            }
             case InstructionCategory::StoreInVxRegister: {
                 const auto reg { getRegister(instruction, InstructionNibblePart::Bits8To11) };
                 m_registers.vx(reg) = instruction & 0xFF;
@@ -42,5 +47,6 @@ namespace chip8 {
                 break;
             }
         }
+        return AdditionalInstructionEffect::None;
     }
 }
