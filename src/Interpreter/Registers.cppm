@@ -2,6 +2,7 @@
 #include <array>
 #include <ranges>
 export module Interpreter:Registers;
+import :Memory;
 
 namespace chip8 {
     export enum class VxRegister {
@@ -29,7 +30,6 @@ namespace chip8 {
                 return self.m_vxRegisters.at(static_cast<int>(accessedRegister));
             }
 
-
             /// @note Don't write any value outside the range 0x000-0xFFF
             decltype(auto) i(this auto&& self) noexcept {
                 return (self.m_iRegister);
@@ -39,8 +39,13 @@ namespace chip8 {
                 return std::ranges::subrange(self.m_vxRegisters.begin(), self.m_vxRegisters.end());
             }
 
+            decltype(auto) programCounter(this auto&& self) noexcept {
+                return (self.m_programCounter);
+            }
+
         private:
             std::array<uint8_t, static_cast<size_t>(VxRegister::VF) + 1> m_vxRegisters { };
             uint16_t m_iRegister { };
+            uint16_t m_programCounter { Memory::RomStart };
     };
 }

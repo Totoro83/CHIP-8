@@ -5,6 +5,8 @@ export module Interpreter:Memory;
 namespace chip8 {
     class Memory final : public std::array<uint8_t, 0x1000> {
         public:
+            static constexpr uint16_t RomStart = 0x200;
+
             Memory() : std::array<uint8_t, 0x1000> {
                 0xF0, 0x90, 0x90, 0x90, 0xF0,
                 0x20, 0x60, 0x20, 0x20, 0x70,
@@ -26,8 +28,7 @@ namespace chip8 {
 
 
             decltype(auto) getDataRange(this auto&& self) noexcept {
-                constexpr size_t dataStart = 0x200;
-                return std::ranges::subrange(self.begin() + dataStart, self.end());
+                return std::ranges::subrange(self.begin() + RomStart, self.end());
             }
     };
 }

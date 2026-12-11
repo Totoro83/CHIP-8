@@ -11,6 +11,8 @@ namespace chip8 {
      */
     export class Interpreter final {
         public:
+            static constexpr uint16_t RomStart = Memory::RomStart;
+
             /**
              * @brief Retrieves the reference to the value of the specified Vx register.
              *
@@ -50,12 +52,23 @@ namespace chip8 {
                 return self.m_memory.getDataRange();
             }
 
+            decltype(auto) programCounter(this auto&& self) noexcept {
+                return self.m_registers.programCounter();
+            }
+
             /**
              * @brief execute an instruction
              */
             void execute(const uint16_t instruction) noexcept {
                 const auto executor = InstructionExecutor { m_registers, m_memory };
                 executor(instruction);
+            }
+
+            void fetchAndExecute() noexcept {
+                const auto pc = programCounter();
+                const uint16_t instruction = memoryCell(pc) << 8 | memoryCell(pc + 1);
+                execute(instruction);
+                m_registers.programCounter() += 2;
             }
 
         private:
