@@ -8,7 +8,7 @@ namespace chip8 {
             InstructionExecutor(Registers& registers, Memory& memory) :
                 m_registers(registers), m_memory(memory) { }
 
-            void execute(uint16_t instruction) const noexcept;
+            void operator()(uint16_t instruction) const noexcept;
 
         private:
             Registers& m_registers;

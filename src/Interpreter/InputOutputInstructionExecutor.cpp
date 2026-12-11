@@ -4,8 +4,8 @@ module Interpreter;
 import :InputOutputInstructionExecutor;
 
 namespace chip8 {
-    void InputOutputInstructionExecutor::execute(const InputOutputOperation operation,
-                                                 const VxRegister reg) const noexcept {
+    void InputOutputInstructionExecutor::operator()(const InputOutputOperation operation,
+                                                    const VxRegister reg) const noexcept {
         switch (operation) {
             case InputOutputOperation::IncrementIRegister:
                 m_registers.i() += m_registers.vx(reg);

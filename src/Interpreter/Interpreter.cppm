@@ -54,8 +54,8 @@ namespace chip8 {
              * @brief execute an instruction
              */
             void execute(const uint16_t instruction) noexcept {
-                auto executor = InstructionExecutor { m_registers, m_memory };
-                executor.execute(instruction);
+                const auto executor = InstructionExecutor { m_registers, m_memory };
+                executor(instruction);
             }
 
         private:

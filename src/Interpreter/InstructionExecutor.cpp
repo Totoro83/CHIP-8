@@ -8,7 +8,7 @@ import :InputOutputInstructionExecutor;
 import :InstructionDecoding;
 
 namespace chip8 {
-    void InstructionExecutor::execute(const uint16_t instruction) const noexcept {
+    void InstructionExecutor::operator()(const uint16_t instruction) const noexcept {
         switch (GetInstructionCategory(instruction)) {
             case InstructionCategory::StoreInVxRegister: {
                 const auto reg { getRegister(instruction, InstructionNibblePart::Bits8To11) };
@@ -26,7 +26,7 @@ namespace chip8 {
                 const auto operation = static_cast<BinaryOperation>(
                     getNibble(instruction, InstructionNibblePart::Bits0To3));
                 const BinaryInstructionExecutor executor { m_registers };
-                executor.execute(operation, reg1, reg2);
+                executor(operation, reg1, reg2);
                 break;
             }
             case InstructionCategory::StoreInIRegister: {
@@ -37,8 +37,8 @@ namespace chip8 {
             case InstructionCategory::InputOutput: {
                 const auto type { getByte(instruction, InstructionBytePart::Bits0To7) };
                 const auto reg { static_cast<VxRegister>(getNibble(instruction, InstructionNibblePart::Bits8To11)) };
-                InputOutputInstructionExecutor executor { m_registers, m_memory };
-                executor.execute(static_cast<InputOutputOperation>(type), reg);
+                const InputOutputInstructionExecutor executor { m_registers, m_memory };
+                executor(static_cast<InputOutputOperation>(type), reg);
                 break;
             }
         }

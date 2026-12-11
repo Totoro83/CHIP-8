@@ -18,7 +18,7 @@ namespace chip8 {
         public:
             explicit BinaryInstructionExecutor(Registers& registers) : m_registers(registers) { }
 
-            void execute(BinaryOperation operation, VxRegister register1, VxRegister register2) const noexcept;
+            void operator()(BinaryOperation operation, VxRegister register1, VxRegister register2) const noexcept;
 
         private:
             Registers& m_registers;

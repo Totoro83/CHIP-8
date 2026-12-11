@@ -16,7 +16,7 @@ namespace chip8 {
             InputOutputInstructionExecutor(Registers& registers, Memory& memory) :
                 m_registers(registers), m_memory(memory) { }
 
-            void execute(InputOutputOperation operation, VxRegister reg) const noexcept;
+            void operator()(InputOutputOperation operation, VxRegister reg) const noexcept;
 
         private:
             enum class MemoryCopyDirection {

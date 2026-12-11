@@ -2,9 +2,8 @@
 import :BinaryInstructionExecutor;
 
 namespace chip8 {
-    void BinaryInstructionExecutor::execute(const BinaryOperation operation,
-                                            const VxRegister register1,
-                                            const VxRegister register2) const noexcept {
+    void BinaryInstructionExecutor::operator()(const BinaryOperation operation, const VxRegister register1,
+                                               const VxRegister register2) const noexcept {
         const auto value1 = m_registers.vx(register1);
         const auto value2 = m_registers.vx(register2);
         switch (operation) {
