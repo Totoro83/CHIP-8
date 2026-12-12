@@ -22,9 +22,10 @@ TEST_CASE("Constant instruction tests") {
         const uint16_t instruction = 0x6000 | (registerIndex << 8) | value;
         CAPTURE(value);
 
-        interpreter.execute(instruction);
+        auto additionalEffect = interpreter.execute(instruction);
 
         REQUIRE(interpreter.vxRegister(reg) == value);
+        REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
     }
 
     SECTION("0x7*** instructions add the value chosen to the register") {
@@ -33,8 +34,9 @@ TEST_CASE("Constant instruction tests") {
         const uint8_t expectedValue = initialValue + increment;
         CAPTURE(increment);
 
-        interpreter.execute(instruction);
+        auto additionalEffect = interpreter.execute(instruction);
 
         REQUIRE(interpreter.vxRegister(reg) == expectedValue);
+        REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
     }
 }

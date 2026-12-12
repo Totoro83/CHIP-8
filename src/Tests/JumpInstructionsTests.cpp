@@ -13,9 +13,10 @@ TEST_CASE("0x1*** instructions jump to address") {
     CAPTURE(startingAddress, targetAddress);
     interpreter.programCounter() = startingAddress;
 
-    interpreter.execute(instruction);
+    auto additionalEffect = interpreter.execute(instruction);
 
     REQUIRE(interpreter.programCounter() == targetAddress);
+    REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
 }
 
 TEST_CASE("0xB*** instructions jump to address + V0") {
@@ -29,9 +30,10 @@ TEST_CASE("0xB*** instructions jump to address + V0") {
     interpreter.programCounter() = startingAddress;
     interpreter.vxRegister(VxRegister::V0) = offset;
 
-    interpreter.execute(instruction);
+    auto additionalEffect = interpreter.execute(instruction);
 
     REQUIRE(interpreter.programCounter() == expectedAddress);
+    REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
 }
 
 TEST_CASE("0xB*** instructions don't jump to out of bound memory") {

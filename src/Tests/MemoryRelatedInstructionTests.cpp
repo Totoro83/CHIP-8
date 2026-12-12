@@ -17,9 +17,10 @@ TEST_CASE("0xA*** instructions load an address in the I register") {
     CAPTURE(initialAddress, address);
     interpreter.iRegister() = initialAddress;
 
-    interpreter.execute(instruction);
+    auto additionalEffect = interpreter.execute(instruction);
 
     REQUIRE(interpreter.iRegister() == address);
+    REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
 }
 
 TEST_CASE("0xF*1E instructions increment the I register by the amount of a Vx register") {
@@ -34,9 +35,10 @@ TEST_CASE("0xF*1E instructions increment the I register by the amount of a Vx re
     interpreter.iRegister() = initialAddress;
     interpreter.vxRegister(reg) = increment;
 
-    interpreter.execute(instruction);
+    auto additionalEffect = interpreter.execute(instruction);
 
     REQUIRE(interpreter.iRegister() == expectedAddress);
+    REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
 }
 
 TEST_CASE("Memory read and write instruction tests") {
@@ -57,11 +59,12 @@ TEST_CASE("Memory read and write instruction tests") {
             interpreter.vxRegister(static_cast<VxRegister>(regIndex)) = value;
         }
 
-        interpreter.execute(instruction);
+        auto additionalEffect = interpreter.execute(instruction);
 
         auto memory = getMemoryRange(interpreter, initialAddress, elementCount);
         CHECK_THAT(memory, Catch::Matchers::RangeEquals(expectedSequence));
         REQUIRE(interpreter.iRegister() == initialAddress + elementCount);
+        REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
     }
 
     SECTION("0xF*65 instructions store pointed memory to Vx registers") {
@@ -70,11 +73,12 @@ TEST_CASE("Memory read and write instruction tests") {
             interpreter.memoryCell(initialAddress + offset) = value;
         }
 
-        interpreter.execute(instruction);
+        auto additionalEffect = interpreter.execute(instruction);
 
         auto registers = getRegisterRange(interpreter, 0, elementCount);
         CHECK_THAT(registers, Catch::Matchers::RangeEquals(expectedSequence));
         REQUIRE(interpreter.iRegister() == initialAddress + elementCount);
+        REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
     }
 }
 
