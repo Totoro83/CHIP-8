@@ -30,5 +30,5 @@ namespace chip8 {
     uint8_t getNibble(uint16_t instruction, InstructionNibblePart part) noexcept;
     uint8_t getByte(uint16_t instruction, InstructionBytePart part) noexcept;
     VxRegister getRegister(uint16_t instruction, InstructionNibblePart part) noexcept;
-    InstructionCategory GetInstructionCategory(uint16_t instruction) noexcept;
+    InstructionCategory getInstructionCategory(uint16_t instruction) noexcept;
 }

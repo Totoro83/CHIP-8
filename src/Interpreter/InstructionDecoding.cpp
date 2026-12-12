@@ -17,7 +17,7 @@ namespace chip8 {
         return static_cast<VxRegister>(getNibble(instruction, part));
     }
 
-    InstructionCategory GetInstructionCategory(const uint16_t instruction) noexcept {
+    InstructionCategory getInstructionCategory(const uint16_t instruction) noexcept {
         return static_cast<InstructionCategory>(getNibble(instruction, InstructionNibblePart::Bits12To15));
     }
 }

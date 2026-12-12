@@ -7,7 +7,7 @@ import :InstructionDecoding;
 
 namespace chip8 {
     AdditionalInstructionEffect InstructionExecutor::operator()(const uint16_t instruction) const noexcept {
-        switch (GetInstructionCategory(instruction)) {
+        switch (getInstructionCategory(instruction)) {
             case InstructionCategory::SkipIfEqualToValue: {
                 const auto value = getByte(instruction, InstructionBytePart::Bits0To7);
                 const auto reg = getRegister(instruction, InstructionNibblePart::Bits8To11);
