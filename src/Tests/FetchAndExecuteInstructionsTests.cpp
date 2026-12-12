@@ -42,6 +42,7 @@ TEST_CASE("Fetch and execute keeps the program counter in bounds") {
     interpreter.programCounter() = 0xFFE;
     interpreter.memoryCell(interpreter.programCounter()) = instruction >> 8;
     interpreter.memoryCell(interpreter.programCounter() + 1) = instruction & 0xFF;
+    CAPTURE(instruction);
     interpreter.vxRegister(VxRegister::V0) = 0;
 
     interpreter.fetchAndExecute();

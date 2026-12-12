@@ -35,6 +35,7 @@ TEST_CASE("It is possible to load a rom using ranges") {
     const uint16_t dataSize = GENERATE(0xF, 0xFF, 0x800);
     const uint8_t startingValue = GENERATE(0x00, 0x0F);
     const uint16_t unclampedEndingValue = startingValue + dataSize;
+    CAPTURE(dataSize, startingValue);
     const auto data =
         std::views::iota(static_cast<uint16_t>(startingValue), unclampedEndingValue) |
         std::views::transform([](const uint16_t value) {

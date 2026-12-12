@@ -31,7 +31,7 @@ TEST_CASE("0xF*1E instructions increment the I register by the amount of a Vx re
     const auto reg = static_cast<VxRegister>(registerIndex);
     const uint16_t instruction = 0xF01E | registerIndex << 8;
     const uint16_t expectedAddress = initialAddress + increment;
-    CAPTURE(initialAddress, increment);
+    CAPTURE(initialAddress, increment, registerIndex);
     interpreter.iRegister() = initialAddress;
     interpreter.vxRegister(reg) = increment;
 

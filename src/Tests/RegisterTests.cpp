@@ -12,10 +12,11 @@ TEST_CASE("Registers Vx can be independently read and written") {
     const uint8_t value1 = GENERATE(1, 2);
     const uint8_t value2 = 2 - value1;
     const auto registerIndex1 = GENERATE(range(0, 15));
+    const auto registerIndex2 = GENERATE_COPY(range(registerIndex1 + 1, 16));
     const auto register1 { static_cast<VxRegister>(registerIndex1) };
-    const auto register2 { static_cast<VxRegister>(GENERATE_COPY(range(registerIndex1 + 1, 16))) };
+    const auto register2 { static_cast<VxRegister>(registerIndex2) };
     Interpreter interpreter;
-    CAPTURE(value1, registerIndex1);
+    CAPTURE(value1, registerIndex1, registerIndex2);
 
     interpreter.vxRegister(register1) = value1;
     interpreter.vxRegister(register2) = value2;
@@ -29,6 +30,7 @@ TEST_CASE("Registers Vx can be independently read and written") {
 TEST_CASE("Register I can contain 12 bits wide values") {
     Interpreter interpreter;
     const uint16_t value = GENERATE(0, 0xFFF);
+    CAPTURE(value);
 
     interpreter.iRegister() = value;
 

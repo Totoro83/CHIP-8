@@ -63,7 +63,7 @@ TEST_CASE("Skipping Instructions advance the program cointer by 4 when matching"
     const uint8_t registerValue = GENERATE(0x00, 0xFF);
     const uint8_t instructionType = GENERATE(0x30, 0x40);
     const uint16_t expectedPCOffset = registerValue == 0x00 ^ instructionType == 0x40 ? 4 : 2;
-    CAPTURE(registerValue);
+    CAPTURE(registerValue, instructionType);
     interpreter.vxRegister(VxRegister::V0) = registerValue;
     interpreter.memoryCell(Interpreter::RomStart) = instructionType;
     interpreter.memoryCell(Interpreter::RomStart + 1) = 0x00;
