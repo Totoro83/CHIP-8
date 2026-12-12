@@ -18,6 +18,7 @@ namespace chip8 {
 
     enum class InstructionCategory {
         SkipIfEqual = 0x3,
+        SkipIfNotEqual = 0x4,
         StoreInVxRegister = 0x6,
         AddToVxRegister = 0x7,
         BinaryOperation = 0x8,

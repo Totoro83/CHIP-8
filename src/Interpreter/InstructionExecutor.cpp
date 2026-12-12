@@ -15,6 +15,13 @@ namespace chip8 {
                     return AdditionalInstructionEffect::SkipNextInstruction;
                 break;
             }
+            case InstructionCategory::SkipIfNotEqual: {
+                const auto value = getByte(instruction, InstructionBytePart::Bits0To7);
+                const auto reg = getRegister(instruction, InstructionNibblePart::Bits8To11);
+                if (m_registers.vx(reg) != value)
+                    return AdditionalInstructionEffect::SkipNextInstruction;
+                break;
+            }
             case InstructionCategory::StoreInVxRegister: {
                 const auto reg { getRegister(instruction, InstructionNibblePart::Bits8To11) };
                 m_registers.vx(reg) = instruction & 0xFF;
