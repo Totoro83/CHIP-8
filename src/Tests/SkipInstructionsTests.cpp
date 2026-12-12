@@ -5,7 +5,7 @@ import Interpreter;
 
 using namespace chip8;
 
-TEST_CASE("Skip instruction tests") {
+TEST_CASE("Skip instructions comparing to constants tests") {
     Interpreter interpreter;
     const uint8_t matchedValue = GENERATE(0x00, 0xFF);
     const uint8_t registerIndex = GENERATE(0x0, 0xF);
@@ -35,6 +35,27 @@ TEST_CASE("Skip instruction tests") {
 
         REQUIRE(additionalEffect == expectedAdditionalEffect);
     }
+}
+
+TEST_CASE("0x5*** instructions skip if two registers are equal") {
+    Interpreter interpreter;
+    const uint8_t value1 = GENERATE(0x00, 0xFF);
+    const uint8_t value2 = GENERATE(0x00, 0xFF);
+    const uint8_t registerIndex1 = GENERATE(0x0, 0xF);
+    const uint8_t registerIndex2 = GENERATE(0x1, 0xE);
+    const auto register1 = static_cast<VxRegister>(registerIndex1);
+    const auto register2 = static_cast<VxRegister>(registerIndex2);
+    const uint16_t instruction = 0x5000 | registerIndex1 << 8 | registerIndex2 << 4;
+    const auto expectedAdditionalEffect = value1 == value2
+                                              ? AdditionalInstructionEffect::SkipNextInstruction
+                                              : AdditionalInstructionEffect::None;
+    CAPTURE(value1, value2, registerIndex1, registerIndex2);
+    interpreter.vxRegister(register1) = value1;
+    interpreter.vxRegister(register2) = value2;
+
+    auto additionalEffect = interpreter.execute(instruction);
+
+    REQUIRE(additionalEffect == expectedAdditionalEffect);
 }
 
 TEST_CASE("Skipping Instructions advance the program cointer by 4 when matching") {

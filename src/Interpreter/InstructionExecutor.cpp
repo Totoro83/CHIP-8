@@ -8,17 +8,26 @@ import :InstructionDecoding;
 namespace chip8 {
     AdditionalInstructionEffect InstructionExecutor::operator()(const uint16_t instruction) const noexcept {
         switch (GetInstructionCategory(instruction)) {
-            case InstructionCategory::SkipIfEqual: {
+            case InstructionCategory::SkipIfEqualToValue: {
                 const auto value = getByte(instruction, InstructionBytePart::Bits0To7);
                 const auto reg = getRegister(instruction, InstructionNibblePart::Bits8To11);
                 if (m_registers.vx(reg) == value)
                     return AdditionalInstructionEffect::SkipNextInstruction;
                 break;
             }
-            case InstructionCategory::SkipIfNotEqual: {
+            case InstructionCategory::SkipIfNotEqualToValue: {
                 const auto value = getByte(instruction, InstructionBytePart::Bits0To7);
                 const auto reg = getRegister(instruction, InstructionNibblePart::Bits8To11);
                 if (m_registers.vx(reg) != value)
+                    return AdditionalInstructionEffect::SkipNextInstruction;
+                break;
+            }
+            case InstructionCategory::SkipIfEqualToRegister: {
+                const auto register1 = getRegister(instruction, InstructionNibblePart::Bits8To11);
+                const auto register2 = getRegister(instruction, InstructionNibblePart::Bits4to7);
+                unsigned char val1 = m_registers.vx(register1);
+                unsigned char val2 = m_registers.vx(register2);
+                if (val1 == val2)
                     return AdditionalInstructionEffect::SkipNextInstruction;
                 break;
             }
