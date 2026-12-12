@@ -8,6 +8,11 @@ import :InstructionDecoding;
 namespace chip8 {
     AdditionalInstructionEffect InstructionExecutor::operator()(const uint16_t instruction) const noexcept {
         switch (getInstructionCategory(instruction)) {
+            case InstructionCategory::AbsoluteJump: {
+                const auto address = getAddress(instruction);
+                m_registers.programCounter() = address;
+                break;
+            }
             case InstructionCategory::SkipIfEqualToValue: {
                 const auto value = getByte(instruction, InstructionBytePart::Bits0To7);
                 const auto reg = getRegister(instruction, InstructionNibblePart::Bits8To11);
@@ -55,6 +60,11 @@ namespace chip8 {
             case InstructionCategory::StoreInIRegister: {
                 const auto address { getAddress(instruction) };
                 m_registers.i() = address;
+                break;
+            }
+            case InstructionCategory::IndexedJump: {
+                const auto address = getAddress(instruction);
+                m_registers.programCounter() = (address + m_registers.vx(VxRegister::V0)) % (m_memory.size());
                 break;
             }
             case InstructionCategory::InputOutput: {
