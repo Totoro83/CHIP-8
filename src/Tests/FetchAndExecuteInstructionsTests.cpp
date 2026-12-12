@@ -35,3 +35,16 @@ TEST_CASE("Instructions are correctly fetched and executed") {
     REQUIRE(interpreter.vxRegister(reg) == expectedValue);
     REQUIRE(interpreter.programCounter() == address + 2);
 }
+
+TEST_CASE("Fetch and execute keeps the program counter in bounds") {
+    Interpreter interpreter;
+    const uint16_t instruction = GENERATE(0x6000, 0x3000);
+    interpreter.programCounter() = 0xFFE;
+    interpreter.memoryCell(interpreter.programCounter()) = instruction >> 8;
+    interpreter.memoryCell(interpreter.programCounter() + 1) = instruction & 0xFF;
+    interpreter.vxRegister(VxRegister::V0) = 0;
+
+    interpreter.fetchAndExecute();
+
+    REQUIRE(interpreter.programCounter() <= 0xFFF);
+}

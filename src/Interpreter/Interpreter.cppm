@@ -82,6 +82,7 @@ namespace chip8 {
                 if (additionalEffect == AdditionalInstructionEffect::SkipNextInstruction)
                     m_registers.programCounter() += 2;
                 m_registers.programCounter() += 2;
+                m_registers.programCounter() %= m_memory.size();
             }
 
         private:
