@@ -20,4 +20,8 @@ namespace chip8 {
     InstructionCategory getInstructionCategory(const uint16_t instruction) noexcept {
         return static_cast<InstructionCategory>(getNibble(instruction, InstructionNibblePart::Bits12To15));
     }
+
+    uint16_t getAddress(const uint16_t instruction) noexcept {
+        return instruction & 0xFFF;
+    }
 }

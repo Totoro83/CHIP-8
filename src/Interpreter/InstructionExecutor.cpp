@@ -33,12 +33,14 @@ namespace chip8 {
             }
             case InstructionCategory::StoreInVxRegister: {
                 const auto reg { getRegister(instruction, InstructionNibblePart::Bits8To11) };
-                m_registers.vx(reg) = instruction & 0xFF;
+                const auto value { getByte(instruction, InstructionBytePart::Bits0To7) };
+                m_registers.vx(reg) = value;
                 break;
             }
             case InstructionCategory::AddToVxRegister: {
                 const auto reg { getRegister(instruction, InstructionNibblePart::Bits8To11) };
-                m_registers.vx(reg) += instruction & 0xFF;
+                const auto value { getByte(instruction, InstructionBytePart::Bits0To7) };
+                m_registers.vx(reg) += value;
                 break;
             }
             case InstructionCategory::BinaryOperation: {
@@ -51,7 +53,7 @@ namespace chip8 {
                 break;
             }
             case InstructionCategory::StoreInIRegister: {
-                const auto address { instruction & 0xFFF };
+                const auto address { getAddress(instruction) };
                 m_registers.i() = address;
                 break;
             }
