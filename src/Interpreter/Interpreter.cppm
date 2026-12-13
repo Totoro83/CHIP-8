@@ -7,9 +7,7 @@ export import :InstructionExecutor;
 export import :Stack;
 
 namespace chip8 {
-    /**
-     * @brief The class representing the interpreter.
-     */
+    /** @brief The class representing the interpreter. */
     export class Interpreter final {
         public:
             static constexpr uint16_t RomStart = Memory::RomStart;
