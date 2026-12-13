@@ -17,7 +17,9 @@ namespace chip8 {
     };
 
     enum class InstructionCategory {
+        Miscellaneous = 0x0,
         AbsoluteJump = 0x1,
+        StartSubroutine = 0x2,
         SkipIfEqualToValue = 0x3,
         SkipIfNotEqualToValue = 0x4,
         SkipIfEqualToRegister = 0x5,

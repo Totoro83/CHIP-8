@@ -1,15 +1,28 @@
 ﻿module;
 #include <cstdint>
 module Interpreter;
+import :InstructionDecoding;
 import :BinaryInstructionExecutor;
 import :InputOutputInstructionExecutor;
-import :InstructionDecoding;
+import :MiscellaneousInstructionExecutor;
 
 namespace chip8 {
     AdditionalInstructionEffect InstructionExecutor::operator()(const uint16_t instruction) const noexcept {
         switch (getInstructionCategory(instruction)) {
+            case InstructionCategory::Miscellaneous: {
+                const auto operation = static_cast<MiscellaneousOperation>(
+                    getByte(instruction, InstructionBytePart::Bits0To7));
+                const MiscellaneousInstructionExecutor executor { m_registers, m_stack };
+                return executor(operation);
+            }
             case InstructionCategory::AbsoluteJump: {
                 const auto address = getAddress(instruction);
+                m_registers.programCounter() = address;
+                return AdditionalInstructionEffect::DontIncrementProgramCounter;
+            }
+            case InstructionCategory::StartSubroutine: {
+                const auto address = getAddress(instruction);
+                m_stack.push(m_registers.programCounter());
                 m_registers.programCounter() = address;
                 return AdditionalInstructionEffect::DontIncrementProgramCounter;
             }

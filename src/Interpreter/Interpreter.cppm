@@ -1,9 +1,10 @@
 module;
-#include <utility>
+#include <stack>
 export module Interpreter;
 export import :Registers;
 export import :Memory;
 export import :InstructionExecutor;
+export import :Stack;
 
 namespace chip8 {
     /**
@@ -68,8 +69,12 @@ namespace chip8 {
              * @return Additional effects during the normal fetch-and-execute cycle.
              */
             AdditionalInstructionEffect execute(const uint16_t instruction) noexcept {
-                const auto executor = InstructionExecutor { m_registers, m_memory };
+                const auto executor = InstructionExecutor { m_registers, m_memory, m_stack };
                 return executor(instruction);
+            }
+
+            decltype(auto) stack() noexcept {
+                return (m_stack);
             }
 
             /**
@@ -113,5 +118,6 @@ namespace chip8 {
 
             Registers m_registers { };
             Memory m_memory { };
+            Stack m_stack { };
     };
 }
