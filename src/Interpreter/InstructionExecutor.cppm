@@ -17,6 +17,9 @@ namespace chip8 {
          */
         SkipNextInstruction,
 
+        /**
+         * @brief Don't increment the program counter after executing the instruction.
+         */
         DontIncrementProgramCounter,
     };
 
