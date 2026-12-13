@@ -1,6 +1,4 @@
-﻿module;
-#include <stack>
-export module Interpreter:MiscellaneousInstructionExecutor;
+﻿export module Interpreter:MiscellaneousInstructionExecutor;
 import :AdditionalInstructionEffect;
 import :Registers;
 import :Stack;
