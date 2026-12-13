@@ -81,7 +81,8 @@ namespace chip8 {
                 const auto additionalEffect = execute(instruction);
                 if (additionalEffect == AdditionalInstructionEffect::SkipNextInstruction)
                     m_registers.programCounter() += 2;
-                m_registers.programCounter() += 2;
+                if (additionalEffect != AdditionalInstructionEffect::DontIncrementProgramCounter)
+                    m_registers.programCounter() += 2;
                 m_registers.programCounter() %= m_memory.size();
             }
 

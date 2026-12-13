@@ -16,6 +16,8 @@ namespace chip8 {
          * @brief Skip the next instruction.
          */
         SkipNextInstruction,
+
+        DontIncrementProgramCounter,
     };
 
     class InstructionExecutor final {

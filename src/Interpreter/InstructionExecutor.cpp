@@ -11,7 +11,7 @@ namespace chip8 {
             case InstructionCategory::AbsoluteJump: {
                 const auto address = getAddress(instruction);
                 m_registers.programCounter() = address;
-                break;
+                return AdditionalInstructionEffect::DontIncrementProgramCounter;
             }
             case InstructionCategory::SkipIfEqualToValue: {
                 const auto value = getByte(instruction, InstructionBytePart::Bits0To7);
@@ -65,7 +65,7 @@ namespace chip8 {
             case InstructionCategory::IndexedJump: {
                 const auto address = getAddress(instruction);
                 m_registers.programCounter() = (address + m_registers.vx(VxRegister::V0)) % (m_memory.size());
-                break;
+                return AdditionalInstructionEffect::DontIncrementProgramCounter;
             }
             case InstructionCategory::InputOutput: {
                 const auto type { getByte(instruction, InstructionBytePart::Bits0To7) };

@@ -16,7 +16,7 @@ TEST_CASE("0x1*** instructions jump to address") {
     auto additionalEffect = interpreter.execute(instruction);
 
     REQUIRE(interpreter.programCounter() == targetAddress);
-    REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
+    REQUIRE(additionalEffect == AdditionalInstructionEffect::DontIncrementProgramCounter);
 }
 
 TEST_CASE("0xB*** instructions jump to address + V0") {
@@ -33,7 +33,7 @@ TEST_CASE("0xB*** instructions jump to address + V0") {
     auto additionalEffect = interpreter.execute(instruction);
 
     REQUIRE(interpreter.programCounter() == expectedAddress);
-    REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
+    REQUIRE(additionalEffect == AdditionalInstructionEffect::DontIncrementProgramCounter);
 }
 
 TEST_CASE("0xB*** instructions don't jump to out of bound memory") {
@@ -44,4 +44,17 @@ TEST_CASE("0xB*** instructions don't jump to out of bound memory") {
     interpreter.execute(instruction);
 
     REQUIRE(interpreter.programCounter() <= 0xFFF);
+}
+
+TEST_CASE("Fetching and executing jump instructions don't increment the program counter") {
+    Interpreter interpreter;
+    const uint16_t instruction = GENERATE(0x1300, 0xB300);
+    CAPTURE(instruction);
+    interpreter.vxRegister(VxRegister::V0) = 0x0;
+    interpreter.memoryCell(Interpreter::RomStart) = instruction >> 8;
+    interpreter.memoryCell(Interpreter::RomStart + 1) = instruction & 0xFF;
+
+    interpreter.fetchAndExecute();
+
+    REQUIRE(interpreter.programCounter() == 0x300);
 }
