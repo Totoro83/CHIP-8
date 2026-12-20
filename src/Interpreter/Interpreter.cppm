@@ -10,6 +10,12 @@ namespace chip8 {
     /** @brief The class representing the interpreter. */
     export class Interpreter final {
         public:
+            /**
+             * @brief The starting address of the ROM in memory.
+             *
+             * Represents the initial memory address where the ROM (Read-Only Memory) is loaded in the system.
+             * It is used to set the program counter to the correct starting point for executing the ROM instructions.
+             */
             static constexpr uint16_t RomStart = Memory::RomStart;
 
             /**
@@ -71,6 +77,7 @@ namespace chip8 {
                 return executor(instruction);
             }
 
+            /** @brief Retrieves the reference to the stack of the interpreter. */
             decltype(auto) stack() noexcept {
                 return (m_stack);
             }
