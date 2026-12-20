@@ -23,8 +23,8 @@ TEST_CASE("Registers Vx can be independently read and written") {
 
     REQUIRE(interpreter.vxRegister(register1) == value1);
     REQUIRE(interpreter.vxRegister(register2) == value2);
-    REQUIRE(static_cast<const Interpreter>(interpreter).vxRegister(register1) == value1);
-    REQUIRE(static_cast<const Interpreter>(interpreter).vxRegister(register2) == value2);
+    REQUIRE(static_cast<const Interpreter<>>(interpreter).vxRegister(register1) == value1);
+    REQUIRE(static_cast<const Interpreter<>>(interpreter).vxRegister(register2) == value2);
 }
 
 TEST_CASE("Register I can contain 12 bits wide values") {
@@ -35,5 +35,5 @@ TEST_CASE("Register I can contain 12 bits wide values") {
     interpreter.iRegister() = value;
 
     REQUIRE(interpreter.iRegister() == value);
-    REQUIRE(static_cast<const Interpreter>(interpreter).iRegister() == value);
+    REQUIRE(static_cast<const Interpreter<>>(interpreter).iRegister() == value);
 }

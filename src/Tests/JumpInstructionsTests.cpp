@@ -51,8 +51,8 @@ TEST_CASE("Fetching and executing jump instructions don't increment the program 
     const uint16_t instruction = GENERATE(0x1300, 0xB300);
     CAPTURE(instruction);
     interpreter.vxRegister(VxRegister::V0) = 0x0;
-    interpreter.memoryCell(Interpreter::RomStart) = instruction >> 8;
-    interpreter.memoryCell(Interpreter::RomStart + 1) = instruction & 0xFF;
+    interpreter.memoryCell(Interpreter<>::RomStart) = instruction >> 8;
+    interpreter.memoryCell(Interpreter<>::RomStart + 1) = instruction & 0xFF;
 
     interpreter.fetchAndExecute();
 

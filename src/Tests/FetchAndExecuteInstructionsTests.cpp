@@ -11,8 +11,8 @@ using namespace chip8;
 TEST_CASE("The first executed instruction is the first instruction in a rom") {
     Interpreter interpreter;
 
-    REQUIRE(interpreter.programCounter() == Interpreter::RomStart);
-    REQUIRE(Interpreter::RomStart == 0x200);
+    REQUIRE(interpreter.programCounter() == Interpreter<>::RomStart);
+    REQUIRE(Interpreter<>::RomStart == 0x200);
 }
 
 TEST_CASE("Instructions are correctly fetched and executed") {

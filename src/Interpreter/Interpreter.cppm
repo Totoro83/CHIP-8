@@ -1,5 +1,6 @@
 module;
-#include <stack>
+#include <chrono>
+#include <ratio>
 export module Interpreter;
 export import :Registers;
 export import :Memory;
@@ -8,8 +9,12 @@ export import :Stack;
 
 namespace chip8 {
     /** @brief The class representing the interpreter. */
-    export class Interpreter final {
+    export template <typename Period = std::micro>
+    class Interpreter final {
         public:
+            /** @brief The type representing time intervals in the interpreter. */
+            using TimeInterval = std::chrono::duration<uintmax_t, Period>;
+
             /**
              * @brief The starting address of the ROM in memory.
              *
@@ -17,6 +22,9 @@ namespace chip8 {
              * It is used to set the program counter to the correct starting point for executing the ROM instructions.
              */
             static constexpr uint16_t RomStart = Memory::RomStart;
+
+            explicit Interpreter(TimeInterval instructionDuration = TimeInterval { 1 }) :
+                m_instructionDuration(std::move(instructionDuration)) { }
 
             /**
              * @brief Retrieves the reference to the value of the specified Vx register.
@@ -82,9 +90,7 @@ namespace chip8 {
                 return (m_stack);
             }
 
-            /**
-             * @brief Fetch and execute an instruction, advancing the program counter accordingly
-             */
+            /** @brief Fetch and execute an instruction, advancing the program counter accordingly */
             void fetchAndExecute() noexcept {
                 const auto pc = programCounter();
                 const uint16_t instruction = memoryCell(pc) << 8 | memoryCell(pc + 1);
@@ -94,6 +100,15 @@ namespace chip8 {
                 if (additionalEffect != AdditionalInstructionEffect::DontIncrementProgramCounter)
                     m_registers.programCounter() += 2;
                 m_registers.programCounter() %= m_memory.size();
+            }
+
+            /** @brief Advance the interpreter by the specified time interval */
+            void advance(TimeInterval timeInterval) {
+                m_notConsumedTime += timeInterval;
+                while (m_notConsumedTime >= m_instructionDuration) {
+                    fetchAndExecute();
+                    m_notConsumedTime -= m_instructionDuration;
+                }
             }
 
         private:
@@ -124,5 +139,7 @@ namespace chip8 {
             Registers m_registers { };
             Memory m_memory { };
             Stack m_stack { };
+            TimeInterval m_notConsumedTime { };
+            TimeInterval m_instructionDuration;
     };
 }
