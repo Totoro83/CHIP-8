@@ -12,7 +12,7 @@ TEST_CASE("Advancing time tests") {
     const auto halfInstructionDuration = static_cast<Interpreter<>::TimeInterval>(instructionDuration) / 2;
     Interpreter<> interpreter(instructionDuration);
     std::array memoryContent { 0x60, 0x01, 0x60, 0x02, 0x60, 0x03 };
-    auto memory = getMemoryRange(interpreter, Interpreter<>::RomStart);
+    auto memory = getMemoryRange(interpreter, MemoryMap::RomStart);
     std::ranges::copy(memoryContent, memory.begin());
 
     SECTION("Advancing emulation by time executes instructions") {

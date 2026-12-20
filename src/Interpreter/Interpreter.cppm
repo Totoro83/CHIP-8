@@ -4,6 +4,7 @@ module;
 export module Interpreter;
 export import :Registers;
 export import :Memory;
+export import :MemoryMap;
 export import :InstructionExecutor;
 export import :Stack;
 
@@ -14,14 +15,6 @@ namespace chip8 {
         public:
             /** @brief The type representing time intervals in the interpreter. */
             using TimeInterval = std::chrono::duration<uintmax_t, Period>;
-
-            /**
-             * @brief The starting address of the ROM in memory.
-             *
-             * Represents the initial memory address where the ROM (Read-Only Memory) is loaded in the system.
-             * It is used to set the program counter to the correct starting point for executing the ROM instructions.
-             */
-            static constexpr uint16_t RomStart = Memory::RomStart;
 
             explicit Interpreter(TimeInterval instructionDuration = TimeInterval { 1 }) :
                 m_instructionDuration(std::move(instructionDuration)) { }
