@@ -10,14 +10,14 @@ export import :Stack;
 
 namespace chip8 {
     /** @brief The class representing the interpreter. */
-    export template <typename Period = std::micro>
-    class Interpreter final {
+    export class Interpreter final {
         public:
+            // ARD-0002
             /** @brief The type representing time intervals in the interpreter. */
-            using TimeInterval = std::chrono::duration<uintmax_t, Period>;
+            using Duration = std::chrono::duration<uintmax_t, std::ratio<1, 3'000'000'000>>;
 
-            explicit Interpreter(TimeInterval instructionDuration = TimeInterval { 1 }) :
-                m_instructionDuration(std::move(instructionDuration)) { }
+            explicit Interpreter(const Duration instructionDuration = Duration { 1 }) :
+                m_instructionDuration(instructionDuration) { }
 
             /**
              * @brief Retrieves the reference to the value of the specified Vx register.
@@ -96,7 +96,7 @@ namespace chip8 {
             }
 
             /** @brief Advance the interpreter by the specified time interval */
-            void advance(TimeInterval timeInterval) {
+            void advance(Duration timeInterval) {
                 m_notConsumedTime += timeInterval;
                 while (m_notConsumedTime >= m_instructionDuration) {
                     fetchAndExecute();
@@ -132,7 +132,7 @@ namespace chip8 {
             Registers m_registers { };
             Memory m_memory { };
             Stack m_stack { };
-            TimeInterval m_notConsumedTime { };
-            TimeInterval m_instructionDuration;
+            Duration m_notConsumedTime { };
+            Duration m_instructionDuration;
     };
 }

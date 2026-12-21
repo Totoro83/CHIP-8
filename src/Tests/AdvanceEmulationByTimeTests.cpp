@@ -9,8 +9,8 @@ using namespace std::literals;
 
 TEST_CASE("Advancing time tests") {
     const auto instructionDuration = GENERATE(1ms, 2ms);
-    const auto halfInstructionDuration = static_cast<Interpreter<>::TimeInterval>(instructionDuration) / 2;
-    Interpreter<> interpreter(instructionDuration);
+    const auto halfInstructionDuration = static_cast<Interpreter::Duration>(instructionDuration) / 2;
+    Interpreter interpreter(instructionDuration);
     std::array memoryContent { 0x60, 0x01, 0x60, 0x02, 0x60, 0x03 };
     auto memory = getMemoryRange(interpreter, MemoryMap::RomStart);
     std::ranges::copy(memoryContent, memory.begin());
