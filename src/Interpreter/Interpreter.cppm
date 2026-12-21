@@ -92,8 +92,8 @@ namespace chip8 {
             /** @brief Fetch and execute an instruction, advancing the program counter accordingly */
             void fetchAndExecute() noexcept;
 
-            /** @brief Advance the interpreter by the specified time interval */
-            void advance(Duration timeInterval);
+            /** @brief Simulates execution for the specified time interval */
+            void simulateFor(Duration timeInterval);
 
         private:
             enum class BinaryOperation {

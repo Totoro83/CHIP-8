@@ -14,7 +14,7 @@ namespace chip8 {
         m_hardware.registers().programCounter() %= m_hardware.memory().size();
     }
 
-    void Interpreter::advance(const Duration timeInterval) {
+    void Interpreter::simulateFor(const Duration timeInterval) {
         m_notConsumedTime += timeInterval;
         while (m_notConsumedTime >= m_instructionDuration) {
             fetchAndExecute();

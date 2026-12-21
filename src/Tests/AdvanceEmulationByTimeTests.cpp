@@ -20,21 +20,21 @@ TEST_CASE("Advancing time tests") {
         const auto instructionsToExecute = GENERATE(0, 1, 2, 3);
         CAPTURE(instructionsToExecute);
 
-        interpreter.advance(instructionDuration * instructionsToExecute);
+        interpreter.simulateFor(instructionDuration * instructionsToExecute);
 
         REQUIRE(interpreter.vxRegister(VxRegister::V0) == instructionsToExecute);
     }
 
     SECTION("Advancing emulation time by less than an instruction does not execute that instruction") {
-        interpreter.advance(instructionDuration);
-        interpreter.advance(halfInstructionDuration);
+        interpreter.simulateFor(instructionDuration);
+        interpreter.simulateFor(halfInstructionDuration);
 
         REQUIRE(interpreter.vxRegister(VxRegister::V0) == 0x01);
     }
 
     SECTION("Advancing emulation time multiple times keep non-consumed time into account") {
-        interpreter.advance(instructionDuration + halfInstructionDuration);
-        interpreter.advance(halfInstructionDuration);
+        interpreter.simulateFor(instructionDuration + halfInstructionDuration);
+        interpreter.simulateFor(halfInstructionDuration);
 
         REQUIRE(interpreter.vxRegister(VxRegister::V0) == 0x02);
     }
