@@ -16,7 +16,7 @@ namespace chip8 {
             /** @brief The type representing time intervals in the interpreter. */
             using Duration = std::chrono::duration<uintmax_t, std::ratio<1, 3'000'000'000>>;
 
-            explicit Interpreter(const Duration instructionDuration = Duration { 1 }) :
+            explicit Interpreter(const Duration instructionDuration = std::chrono::milliseconds(2)) :
                 m_instructionDuration(instructionDuration) { }
 
             /**
