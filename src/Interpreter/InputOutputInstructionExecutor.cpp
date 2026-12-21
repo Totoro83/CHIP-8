@@ -4,11 +4,17 @@ module Interpreter;
 import :InputOutputInstructionExecutor;
 
 namespace chip8 {
+    using sixtiethsOfSecond = std::chrono::duration<uint8_t, std::ratio<1, 60>>;
+
     void InputOutputInstructionExecutor::operator()(const InputOutputOperation operation,
                                                     const VxRegister reg) const noexcept {
         switch (operation) {
+            case InputOutputOperation::SetDelayTimer:
+                const sixtiethsOfSecond duration { registers().vx(reg) };
+                timers().timer(Timer::Delay) = duration;
+                break;
             case InputOutputOperation::IncrementIRegister:
-                m_registers.i() += m_registers.vx(reg);
+                registers().i() += registers().vx(reg);
                 break;
             case InputOutputOperation::StoreInMemory:
                 copyBetweenRegistersAndMemory(MemoryCopyDirection::ToMemory, reg);
@@ -17,14 +23,14 @@ namespace chip8 {
                 copyBetweenRegistersAndMemory(MemoryCopyDirection::ToRegister, reg);
                 break;
             case InputOutputOperation::GetDigitSpriteAddress:
-                m_registers.i() = m_registers.vx(reg) * 5;
+                registers().i() = registers().vx(reg) * 5;
                 break;
             case InputOutputOperation::ExtractBCD: {
-                uint8_t value = m_registers.vx(reg);
-                const uint16_t address = m_registers.i();
+                uint8_t value = registers().vx(reg);
+                const uint16_t address = registers().i();
                 for (int i = 2; i >= 0; --i) {
-                    if (m_memory.size() > address + i)
-                        m_memory.at(address + i) = value % 10;
+                    if (memory().size() > address + i)
+                        memory().at(address + i) = value % 10;
                     value /= 10;
                 }
             }
@@ -34,22 +40,22 @@ namespace chip8 {
 
     void InputOutputInstructionExecutor::copyBetweenRegistersAndMemory(const MemoryCopyDirection direction,
                                                                        const VxRegister lastRegister) const noexcept {
-        const uint16_t memorySize = m_memory.size();
-        const uint16_t address = std::min(m_registers.i(), memorySize);
+        const uint16_t memorySize = memory().size();
+        const uint16_t address = std::min(registers().i(), memorySize);
 
         auto copy = [this, address, lastRegister, memorySize](auto source, auto destination) {
             const auto availableMemory = memorySize - address;
             const auto elementCount = std::min(static_cast<uint16_t>(lastRegister) + 1, availableMemory);
             std::ranges::copy(std::ranges::subrange(source, source + elementCount), destination);
-            m_registers.i() += elementCount;
+            registers().i() += elementCount;
         };
 
-        const auto regs = m_registers.getVxRange().begin();
-        const auto memory = m_memory.begin() + address;
+        const auto regs = registers().getVxRange().begin();
+        const auto destination = memory().begin() + address;
         if (direction == MemoryCopyDirection::ToMemory) {
-            copy(regs, memory);
+            copy(regs, destination);
         } else {
-            copy(memory, regs);
+            copy(destination, regs);
         }
     }
 }

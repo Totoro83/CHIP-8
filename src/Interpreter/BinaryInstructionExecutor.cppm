@@ -1,5 +1,5 @@
 ﻿export module Interpreter:BinaryInstructionExecutor;
-import :Registers;
+import :GenericInstructionExecutor;
 
 namespace chip8 {
     enum class BinaryOperation {
@@ -14,13 +14,10 @@ namespace chip8 {
         ShiftLeft = 0xE,
     };
 
-    class BinaryInstructionExecutor final {
+    class BinaryInstructionExecutor final : GenericInstructionExecutor {
         public:
-            explicit BinaryInstructionExecutor(Registers& registers) : m_registers(registers) { }
+            explicit BinaryInstructionExecutor(Hardware& hardware) : GenericInstructionExecutor { hardware } { }
 
             void operator()(BinaryOperation operation, VxRegister register1, VxRegister register2) const noexcept;
-
-        private:
-            Registers& m_registers;
     };
 }

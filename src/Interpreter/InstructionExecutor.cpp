@@ -12,39 +12,39 @@ namespace chip8 {
             case InstructionCategory::Miscellaneous: {
                 const auto operation = static_cast<MiscellaneousOperation>(
                     getByte(instruction, InstructionBytePart::Bits0To7));
-                const MiscellaneousInstructionExecutor executor { m_registers, m_stack };
+                const MiscellaneousInstructionExecutor executor { hardware() };
                 return executor(operation);
             }
             case InstructionCategory::AbsoluteJump: {
                 const auto address = getAddress(instruction);
-                m_registers.programCounter() = address;
+                registers().programCounter() = address;
                 return AdditionalInstructionEffect::DontIncrementProgramCounter;
             }
             case InstructionCategory::StartSubroutine: {
                 const auto address = getAddress(instruction);
-                m_stack.push(m_registers.programCounter());
-                m_registers.programCounter() = address;
+                stack().push(registers().programCounter());
+                registers().programCounter() = address;
                 return AdditionalInstructionEffect::DontIncrementProgramCounter;
             }
             case InstructionCategory::SkipIfEqualToValue: {
                 const auto value = getByte(instruction, InstructionBytePart::Bits0To7);
                 const auto reg = getRegister(instruction, InstructionNibblePart::Bits8To11);
-                if (m_registers.vx(reg) == value)
+                if (registers().vx(reg) == value)
                     return AdditionalInstructionEffect::SkipNextInstruction;
                 break;
             }
             case InstructionCategory::SkipIfNotEqualToValue: {
                 const auto value = getByte(instruction, InstructionBytePart::Bits0To7);
                 const auto reg = getRegister(instruction, InstructionNibblePart::Bits8To11);
-                if (m_registers.vx(reg) != value)
+                if (registers().vx(reg) != value)
                     return AdditionalInstructionEffect::SkipNextInstruction;
                 break;
             }
             case InstructionCategory::SkipIfEqualToRegister: {
                 const auto register1 = getRegister(instruction, InstructionNibblePart::Bits8To11);
                 const auto register2 = getRegister(instruction, InstructionNibblePart::Bits4to7);
-                unsigned char val1 = m_registers.vx(register1);
-                unsigned char val2 = m_registers.vx(register2);
+                unsigned char val1 = registers().vx(register1);
+                unsigned char val2 = registers().vx(register2);
                 if (val1 == val2)
                     return AdditionalInstructionEffect::SkipNextInstruction;
                 break;
@@ -52,13 +52,13 @@ namespace chip8 {
             case InstructionCategory::StoreInVxRegister: {
                 const auto reg { getRegister(instruction, InstructionNibblePart::Bits8To11) };
                 const auto value { getByte(instruction, InstructionBytePart::Bits0To7) };
-                m_registers.vx(reg) = value;
+                registers().vx(reg) = value;
                 break;
             }
             case InstructionCategory::AddToVxRegister: {
                 const auto reg { getRegister(instruction, InstructionNibblePart::Bits8To11) };
                 const auto value { getByte(instruction, InstructionBytePart::Bits0To7) };
-                m_registers.vx(reg) += value;
+                registers().vx(reg) += value;
                 break;
             }
             case InstructionCategory::BinaryOperation: {
@@ -66,24 +66,24 @@ namespace chip8 {
                 const auto reg2 { getRegister(instruction, InstructionNibblePart::Bits4to7) };
                 const auto operation = static_cast<BinaryOperation>(
                     getNibble(instruction, InstructionNibblePart::Bits0To3));
-                const BinaryInstructionExecutor executor { m_registers };
+                const BinaryInstructionExecutor executor { hardware() };
                 executor(operation, reg1, reg2);
                 break;
             }
             case InstructionCategory::StoreInIRegister: {
                 const auto address { getAddress(instruction) };
-                m_registers.i() = address;
+                registers().i() = address;
                 break;
             }
             case InstructionCategory::IndexedJump: {
                 const auto address = getAddress(instruction);
-                m_registers.programCounter() = (address + m_registers.vx(VxRegister::V0)) % (m_memory.size());
+                registers().programCounter() = (address + registers().vx(VxRegister::V0)) % memory().size();
                 return AdditionalInstructionEffect::DontIncrementProgramCounter;
             }
             case InstructionCategory::InputOutput: {
                 const auto type { getByte(instruction, InstructionBytePart::Bits0To7) };
                 const auto reg { static_cast<VxRegister>(getNibble(instruction, InstructionNibblePart::Bits8To11)) };
-                const InputOutputInstructionExecutor executor { m_registers, m_memory };
+                const InputOutputInstructionExecutor executor { hardware() };
                 executor(static_cast<InputOutputOperation>(type), reg);
                 break;
             }

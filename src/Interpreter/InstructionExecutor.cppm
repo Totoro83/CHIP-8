@@ -1,22 +1,13 @@
 ﻿module;
 #include <stack>
 export module Interpreter:InstructionExecutor;
-export import :AdditionalInstructionEffect;
-import :Memory;
-import :Registers;
-import :Stack;
+import :GenericInstructionExecutor;
 
 namespace chip8 {
-    class InstructionExecutor final {
+    class InstructionExecutor final : GenericInstructionExecutor {
         public:
-            InstructionExecutor(Registers& registers, Memory& memory, Stack& stack) :
-                m_registers(registers), m_memory(memory), m_stack(stack) { }
+            explicit InstructionExecutor(Hardware& hardware) : GenericInstructionExecutor(hardware) { }
 
             AdditionalInstructionEffect operator()(uint16_t instruction) const noexcept;
-
-        private:
-            Registers& m_registers;
-            Memory& m_memory;
-            Stack& m_stack;
     };
 }

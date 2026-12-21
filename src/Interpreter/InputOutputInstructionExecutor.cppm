@@ -1,9 +1,9 @@
 ﻿export module Interpreter:InputOutputInstructionExecutor;
-import :Registers;
-import :Memory;
+import :GenericInstructionExecutor;
 
 namespace chip8 {
     enum class InputOutputOperation {
+        SetDelayTimer = 0x07,
         IncrementIRegister = 0x1E,
         GetDigitSpriteAddress = 0x29,
         ExtractBCD = 0x33,
@@ -11,10 +11,9 @@ namespace chip8 {
         ReadFromMemory = 0x65,
     };
 
-    class InputOutputInstructionExecutor {
+    class InputOutputInstructionExecutor final : public GenericInstructionExecutor {
         public:
-            InputOutputInstructionExecutor(Registers& registers, Memory& memory) :
-                m_registers(registers), m_memory(memory) { }
+            explicit InputOutputInstructionExecutor(Hardware& hardware) : GenericInstructionExecutor(hardware) { }
 
             void operator()(InputOutputOperation operation, VxRegister reg) const noexcept;
 
@@ -25,8 +24,5 @@ namespace chip8 {
             };
 
             void copyBetweenRegistersAndMemory(MemoryCopyDirection direction, VxRegister lastRegister) const noexcept;
-
-            Registers& m_registers;
-            Memory& m_memory;
     };
 }

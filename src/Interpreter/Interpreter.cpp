@@ -8,10 +8,10 @@ namespace chip8 {
         const uint16_t instruction = memoryCell(pc) << 8 | memoryCell(pc + 1);
         const auto additionalEffect = execute(instruction);
         if (additionalEffect == AdditionalInstructionEffect::SkipNextInstruction)
-            m_registers.programCounter() += 2;
+            m_hardware.registers().programCounter() += 2;
         if (additionalEffect != AdditionalInstructionEffect::DontIncrementProgramCounter)
-            m_registers.programCounter() += 2;
-        m_registers.programCounter() %= m_memory.size();
+            m_hardware.registers().programCounter() += 2;
+        m_hardware.registers().programCounter() %= m_hardware.memory().size();
     }
 
     void Interpreter::advance(const Duration timeInterval) {

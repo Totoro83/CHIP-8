@@ -7,9 +7,9 @@ namespace chip8 {
         const MiscellaneousOperation operation) const noexcept {
         switch (operation) {
             case MiscellaneousOperation::ReturnFromSubroutine: {
-                if (!m_stack.empty()) {
-                    m_registers.programCounter() = m_stack.top();
-                    m_stack.pop();
+                if (!stack().empty()) {
+                    registers().programCounter() = stack().top();
+                    stack().pop();
                     return AdditionalInstructionEffect::DontIncrementProgramCounter;
                 }
             }

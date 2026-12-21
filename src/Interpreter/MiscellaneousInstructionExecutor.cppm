@@ -1,22 +1,15 @@
 ﻿export module Interpreter:MiscellaneousInstructionExecutor;
-import :AdditionalInstructionEffect;
-import :Registers;
-import :Stack;
+import :GenericInstructionExecutor;
 
 namespace chip8 {
     enum class MiscellaneousOperation {
         ReturnFromSubroutine = 0xEE,
     };
 
-    class MiscellaneousInstructionExecutor final {
+    class MiscellaneousInstructionExecutor final : public GenericInstructionExecutor {
         public:
-            explicit MiscellaneousInstructionExecutor(Registers& registers, Stack& stack) :
-                m_registers(registers), m_stack(stack) { }
+            explicit MiscellaneousInstructionExecutor(Hardware& hardware) : GenericInstructionExecutor { hardware } { }
 
             AdditionalInstructionEffect operator()(MiscellaneousOperation operation) const noexcept;
-
-        private:
-            Registers& m_registers;
-            Stack& m_stack;
     };
 }

@@ -7,12 +7,13 @@ export import :Memory;
 export import :MemoryMap;
 export import :InstructionExecutor;
 export import :Stack;
+export import :Timers;
+export import :Hardware;
 
 namespace chip8 {
     /** @brief The class representing the interpreter. */
     export class Interpreter final {
         public:
-            // ARD-0002
             /** @brief The type representing time intervals in the interpreter. */
             using Duration = std::chrono::duration<uintmax_t, std::ratio<1, 3'000'000'000>>;
 
@@ -25,7 +26,7 @@ namespace chip8 {
              * @note the register value should be used immediately, before any other interpreter functionality is used
              */
             decltype(auto) vxRegister(this auto&& self, const VxRegister accessedRegister) noexcept {
-                return self.m_registers.vx(accessedRegister);
+                return self.m_hardware.registers().vx(accessedRegister);
             }
 
             /**
@@ -35,7 +36,7 @@ namespace chip8 {
              * @note Don't write any value outside the range 0x000-0xFFF
              */
             decltype(auto) iRegister(this auto&& self) noexcept {
-                return self.m_registers.i();
+                return self.m_hardware.registers().i();
             }
 
             /**
@@ -46,7 +47,7 @@ namespace chip8 {
              * @note The memory cell value should be used immediately, before any other interpreter functionality is used.
              */
             decltype(auto) memoryCell(this auto&& self, const uint16_t address) {
-                return self.m_memory.at(address);
+                return self.m_hardware.memory().at(address);
             }
 
             /**
@@ -55,7 +56,7 @@ namespace chip8 {
              * @note The range should be used immediately, before any other interpreter functionality is used.
              */
             decltype(auto) getDataRange(this auto&& self) noexcept {
-                return self.m_memory.getDataRange();
+                return self.m_hardware.memory().getDataRange();
             }
 
             /**
@@ -65,7 +66,7 @@ namespace chip8 {
              *       is used.
              */
             decltype(auto) programCounter(this auto&& self) noexcept {
-                return self.m_registers.programCounter();
+                return self.m_hardware.registers().programCounter();
             }
 
             /**
@@ -74,13 +75,18 @@ namespace chip8 {
              * @return Additional effects during the normal fetch-and-execute cycle.
              */
             AdditionalInstructionEffect execute(const uint16_t instruction) noexcept {
-                const auto executor = InstructionExecutor { m_registers, m_memory, m_stack };
+                const auto executor = InstructionExecutor { m_hardware };
                 return executor(instruction);
             }
 
             /** @brief Retrieves the reference to the stack of the interpreter. */
             decltype(auto) stack() noexcept {
-                return (m_stack);
+                return m_hardware.stack();
+            }
+
+            /** @brief Retrieves the reference to one of the timer's remaining time */
+            decltype(auto) timer(const Timer askedTimer) {
+                return m_hardware.timers().timer(askedTimer);
             }
 
             /** @brief Fetch and execute an instruction, advancing the program counter accordingly */
@@ -114,9 +120,7 @@ namespace chip8 {
                 ToRegister,
             };
 
-            Registers m_registers { };
-            Memory m_memory { };
-            Stack m_stack { };
+            Hardware m_hardware;
             Duration m_notConsumedTime { };
             Duration m_instructionDuration;
     };
