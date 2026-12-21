@@ -15,6 +15,14 @@ namespace chip8 {
                 return (m_delayTimer);
             }
 
+            void advanceBy(const Duration duration) {
+                if (m_delayTimer <= duration) {
+                    m_delayTimer = Duration::zero();
+                } else {
+                    m_delayTimer -= duration;
+                }
+            }
+
         private:
             Duration m_delayTimer { };
     };
