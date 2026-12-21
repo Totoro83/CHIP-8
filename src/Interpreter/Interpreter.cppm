@@ -84,25 +84,10 @@ namespace chip8 {
             }
 
             /** @brief Fetch and execute an instruction, advancing the program counter accordingly */
-            void fetchAndExecute() noexcept {
-                const auto pc = programCounter();
-                const uint16_t instruction = memoryCell(pc) << 8 | memoryCell(pc + 1);
-                const auto additionalEffect = execute(instruction);
-                if (additionalEffect == AdditionalInstructionEffect::SkipNextInstruction)
-                    m_registers.programCounter() += 2;
-                if (additionalEffect != AdditionalInstructionEffect::DontIncrementProgramCounter)
-                    m_registers.programCounter() += 2;
-                m_registers.programCounter() %= m_memory.size();
-            }
+            void fetchAndExecute() noexcept;
 
             /** @brief Advance the interpreter by the specified time interval */
-            void advance(Duration timeInterval) {
-                m_notConsumedTime += timeInterval;
-                while (m_notConsumedTime >= m_instructionDuration) {
-                    fetchAndExecute();
-                    m_notConsumedTime -= m_instructionDuration;
-                }
-            }
+            void advance(Duration timeInterval);
 
         private:
             enum class BinaryOperation {
