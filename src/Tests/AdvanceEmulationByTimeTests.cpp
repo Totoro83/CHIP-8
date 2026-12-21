@@ -14,9 +14,11 @@ TEST_CASE("Advancing time tests") {
     std::array memoryContent { 0x60, 0x01, 0x60, 0x02, 0x60, 0x03 };
     auto memory = getMemoryRange(interpreter, MemoryMap::RomStart);
     std::ranges::copy(memoryContent, memory.begin());
+    CAPTURE(instructionDuration);
 
     SECTION("Advancing emulation by time executes instructions") {
         const auto instructionsToExecute = GENERATE(0, 1, 2, 3);
+        CAPTURE(instructionsToExecute);
 
         interpreter.advance(instructionDuration * instructionsToExecute);
 
