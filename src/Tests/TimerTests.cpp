@@ -8,8 +8,6 @@ import InterpreterTestUtilities;
 using namespace chip8;
 using namespace std::literals;
 
-using sixtiethsOfSecond = std::chrono::duration<uintmax_t, std::ratio<1, 60>>;
-
 TEST_CASE("0xF*15 instructions set the delay timer") {
     Interpreter interpreter;
     const uint8_t registerIndex = GENERATE(0x0, 0x1, 0xF);
@@ -25,33 +23,35 @@ TEST_CASE("0xF*15 instructions set the delay timer") {
     CHECK(interpreter.timer(Timer::Delay) == expected);
 }
 
-TEST_CASE("Advancing time advances also timers") {
+TEST_CASE("Advancing time advances also the timers") {
     const Interpreter::Duration instructionDuration { GENERATE(1ms, 2ms) };
     Interpreter interpreter { instructionDuration };
     const Interpreter::Duration startingValue {
         GENERATE_COPY(Interpreter::Duration { 1s }, Interpreter::Duration { 2s }, instructionDuration)
     };
-    CAPTURE(instructionDuration, startingValue);
-    interpreter.timer(Timer::Delay) = startingValue;
+    const auto timer = GENERATE(Timer::Delay, Timer::Sound);
+    CAPTURE(instructionDuration, startingValue, timer);
+    interpreter.timer(timer) = startingValue;
     std::array memoryContent { 0x60, 0x00 };
     auto memory = getMemoryRange(interpreter, MemoryMap::RomStart);
     std::ranges::copy(memoryContent, memory.begin());
 
     interpreter.fetchAndExecute();
 
-    CHECK(interpreter.timer(Timer::Delay) == startingValue - instructionDuration);
+    CHECK(interpreter.timer(timer) == startingValue - instructionDuration);
 }
 
 TEST_CASE("Advancing time do not decrement timers under 0") {
     Interpreter interpreter;
-    interpreter.timer(Timer::Delay) = Interpreter::Duration::zero();
+    const auto timer = GENERATE(Timer::Delay, Timer::Sound);
+    interpreter.timer(timer) = Interpreter::Duration::zero();
     std::array memoryContent { 0x60, 0x00 };
     auto memory = getMemoryRange(interpreter, MemoryMap::RomStart);
     std::ranges::copy(memoryContent, memory.begin());
 
     interpreter.fetchAndExecute();
 
-    CHECK(interpreter.timer(Timer::Delay) == Interpreter::Duration::zero());
+    CHECK(interpreter.timer(timer) == Interpreter::Duration::zero());
 }
 
 TEST_CASE("0xF*15 instructions read the delay timer") {

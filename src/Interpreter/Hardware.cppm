@@ -3,24 +3,29 @@ import :Registers;
 import :Memory;
 import :Stack;
 import :Timers;
+import :Audio;
 
 namespace chip8 {
     class Hardware {
         public:
-            decltype(auto) registers(this auto&& self) noexcept {
+            [[nodiscard]] decltype(auto) registers(this auto&& self) noexcept {
                 return (self.m_registers);
             }
 
-            decltype(auto) memory(this auto&& self) noexcept {
+            [[nodiscard]] decltype(auto) memory(this auto&& self) noexcept {
                 return (self.m_memory);
             }
 
-            decltype(auto) stack(this auto&& self) noexcept {
+            [[nodiscard]] decltype(auto) stack(this auto&& self) noexcept {
                 return (self.m_stack);
             }
 
-            decltype(auto) timers(this auto&& self) noexcept {
+            [[nodiscard]] decltype(auto) timers(this auto&& self) noexcept {
                 return (self.m_timers);
+            }
+
+            [[nodiscard]] decltype(auto) audio(this auto&& self) noexcept {
+                return (self.m_audio);
             }
 
         private:
@@ -28,5 +33,6 @@ namespace chip8 {
             Memory m_memory { };
             Stack m_stack { };
             Timers m_timers { };
+            Audio m_audio { };
     };
 }

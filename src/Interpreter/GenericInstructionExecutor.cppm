@@ -28,6 +28,10 @@ namespace chip8 {
                 return m_hardware.timers();
             }
 
+            [[nodiscard]] Audio& audio() const noexcept {
+                return m_hardware.audio();
+            }
+
         private:
             Hardware& m_hardware;
     };

@@ -69,6 +69,11 @@ namespace chip8 {
                 return self.m_hardware.registers().programCounter();
             }
 
+            /** @brief Retrieves the reference to one of the timer's remaining time */
+            [[nodiscard]] decltype(auto) timer(this auto&& self, const Timer askedTimer) noexcept {
+                return self.m_hardware.timers().timer(askedTimer);
+            }
+
             /**
              * @brief Execute an instruction
              *
@@ -84,14 +89,13 @@ namespace chip8 {
                 return m_hardware.stack();
             }
 
-            /** @brief Retrieves the reference to one of the timer's remaining time */
-            [[nodiscard]] decltype(auto) timer(const Timer askedTimer) {
-                return m_hardware.timers().timer(askedTimer);
-            }
-
             /** @brief Returns the duration of a single instruction execution */
             [[nodiscard]] Duration instructionDuration() const noexcept {
                 return m_instructionDuration;
+            }
+
+            [[nodiscard]] bool isPlayingSound() const noexcept {
+                return m_hardware.audio().isPlayingSound();
             }
 
             /** @brief Fetch and execute an instruction, advancing the program counter accordingly */

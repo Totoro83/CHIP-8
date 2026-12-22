@@ -10,14 +10,22 @@ namespace chip8 {
     void InputOutputInstructionExecutor::operator()(const InputOutputOperation operation,
                                                     const VxRegister reg) const noexcept {
         switch (operation) {
-            case InputOutputOperation::SetDelayTimer:
+            case InputOutputOperation::SetDelayTimer: {
                 const sixtiethsOfSecond duration { registers().vx(reg) };
                 timers().timer(Timer::Delay) = duration;
                 break;
+            }
             case InputOutputOperation::GetDelayTimer: {
                 const auto delayTimerDuration = timers().timer(Timer::Delay);
                 const auto sixtiethsOfSecondsInDelayTimer = std::chrono::ceil<sixtiethsOfSecond>(delayTimerDuration);
                 registers().vx(reg) = sixtiethsOfSecondsInDelayTimer.count();
+            }
+            case InputOutputOperation::SetSoundTimer: {
+                const sixtiethsOfSecond duration { registers().vx(reg) };
+                timers().timer(Timer::Sound) = duration;
+                if (duration.count() >= 2) {
+                    audio().isPlayingSound() = true;
+                }
             }
             break;
             case InputOutputOperation::IncrementIRegister:

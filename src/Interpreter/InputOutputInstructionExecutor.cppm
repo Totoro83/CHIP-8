@@ -5,6 +5,7 @@ namespace chip8 {
     enum class InputOutputOperation {
         SetDelayTimer = 0x07,
         GetDelayTimer = 0x15,
+        SetSoundTimer = 0x18,
         IncrementIRegister = 0x1E,
         GetDigitSpriteAddress = 0x29,
         ExtractBCD = 0x33,
