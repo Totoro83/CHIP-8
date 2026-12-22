@@ -98,7 +98,7 @@ namespace chip8 {
             void fetchAndExecute() noexcept;
 
             /** @brief Simulates execution for the specified time interval */
-            void simulateFor(Duration timeInterval);
+            void simulateFor(Duration timeInterval) noexcept;
 
         private:
             enum class BinaryOperation {

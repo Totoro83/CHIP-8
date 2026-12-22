@@ -15,7 +15,7 @@ namespace chip8 {
         m_hardware.timers().advanceBy(m_instructionDuration);
     }
 
-    void Interpreter::simulateFor(const Duration timeInterval) {
+    void Interpreter::simulateFor(const Duration timeInterval) noexcept {
         m_notConsumedTime += timeInterval;
         while (m_notConsumedTime >= m_instructionDuration) {
             fetchAndExecute();

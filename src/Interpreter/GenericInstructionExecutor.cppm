@@ -8,23 +8,23 @@ namespace chip8 {
             explicit GenericInstructionExecutor(Hardware& hardware) : m_hardware { hardware } { }
 
         protected:
-            [[nodiscard]] Hardware& hardware() const {
+            [[nodiscard]] Hardware& hardware() const noexcept {
                 return m_hardware;
             }
 
-            [[nodiscard]] Registers& registers() const {
+            [[nodiscard]] Registers& registers() const noexcept {
                 return m_hardware.registers();
             }
 
-            [[nodiscard]] Memory& memory() const {
+            [[nodiscard]] Memory& memory() const noexcept {
                 return m_hardware.memory();
             }
 
-            [[nodiscard]] Stack& stack() const {
+            [[nodiscard]] Stack& stack() const noexcept {
                 return m_hardware.stack();
             }
 
-            [[nodiscard]] Timers& timers() const {
+            [[nodiscard]] Timers& timers() const noexcept {
                 return m_hardware.timers();
             }
 

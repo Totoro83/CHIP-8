@@ -11,11 +11,11 @@ namespace chip8 {
         public:
             using Duration = std::chrono::duration<uintmax_t, std::ratio<1, 3'000'000'000>>;
 
-            decltype(auto) timer(Timer timer) {
+            decltype(auto) timer(Timer timer) noexcept {
                 return (m_delayTimer);
             }
 
-            void advanceBy(const Duration duration) {
+            void advanceBy(const Duration duration) noexcept {
                 if (m_delayTimer <= duration) {
                     m_delayTimer = Duration::zero();
                 } else {
