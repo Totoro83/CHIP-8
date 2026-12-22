@@ -27,7 +27,7 @@ namespace chip8 {
             } { }
 
 
-            decltype(auto) getDataRange(this auto&& self) noexcept {
+            [[nodiscard]] decltype(auto) getDataRange(this auto&& self) noexcept {
                 return std::ranges::subrange(self.begin() + RomStart, self.end());
             }
     };

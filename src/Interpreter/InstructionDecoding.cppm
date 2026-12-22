@@ -31,9 +31,9 @@ namespace chip8 {
         InputOutput = 0xF
     };
 
-    uint8_t getNibble(uint16_t instruction, InstructionNibblePart part) noexcept;
-    uint8_t getByte(uint16_t instruction, InstructionBytePart part) noexcept;
-    VxRegister getRegister(uint16_t instruction, InstructionNibblePart part) noexcept;
-    InstructionCategory getInstructionCategory(uint16_t instruction) noexcept;
-    uint16_t getAddress(uint16_t instruction) noexcept;
+    [[nodiscard]] uint8_t getNibble(uint16_t instruction, InstructionNibblePart part) noexcept;
+    [[nodiscard]] uint8_t getByte(uint16_t instruction, InstructionBytePart part) noexcept;
+    [[nodiscard]] VxRegister getRegister(uint16_t instruction, InstructionNibblePart part) noexcept;
+    [[nodiscard]] InstructionCategory getInstructionCategory(uint16_t instruction) noexcept;
+    [[nodiscard]] uint16_t getAddress(uint16_t instruction) noexcept;
 }

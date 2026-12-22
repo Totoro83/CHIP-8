@@ -25,7 +25,7 @@ namespace chip8 {
              *
              * @note the register value should be used immediately, before any other interpreter functionality is used
              */
-            decltype(auto) vxRegister(this auto&& self, const VxRegister accessedRegister) noexcept {
+            [[nodiscard]] decltype(auto) vxRegister(this auto&& self, const VxRegister accessedRegister) noexcept {
                 return self.m_hardware.registers().vx(accessedRegister);
             }
 
@@ -35,7 +35,7 @@ namespace chip8 {
              * @note The I register value should be used immediately, before any other interpreter functionality is used.
              * @note Don't write any value outside the range 0x000-0xFFF
              */
-            decltype(auto) iRegister(this auto&& self) noexcept {
+            [[nodiscard]] decltype(auto) iRegister(this auto&& self) noexcept {
                 return self.m_hardware.registers().i();
             }
 
@@ -46,7 +46,7 @@ namespace chip8 {
              *
              * @note The memory cell value should be used immediately, before any other interpreter functionality is used.
              */
-            decltype(auto) memoryCell(this auto&& self, const uint16_t address) {
+            [[nodiscard]] decltype(auto) memoryCell(this auto&& self, const uint16_t address) {
                 return self.m_hardware.memory().at(address);
             }
 
@@ -55,7 +55,7 @@ namespace chip8 {
              *
              * @note The range should be used immediately, before any other interpreter functionality is used.
              */
-            decltype(auto) getDataRange(this auto&& self) noexcept {
+            [[nodiscard]] decltype(auto) getDataRange(this auto&& self) noexcept {
                 return self.m_hardware.memory().getDataRange();
             }
 
@@ -65,7 +65,7 @@ namespace chip8 {
              * @note The program counter value should be used immediately, before any other interpreter functionality
              *       is used.
              */
-            decltype(auto) programCounter(this auto&& self) noexcept {
+            [[nodiscard]] decltype(auto) programCounter(this auto&& self) noexcept {
                 return self.m_hardware.registers().programCounter();
             }
 
@@ -80,12 +80,12 @@ namespace chip8 {
             }
 
             /** @brief Retrieves the reference to the stack of the interpreter. */
-            decltype(auto) stack() noexcept {
+            [[nodiscard]] decltype(auto) stack() noexcept {
                 return m_hardware.stack();
             }
 
             /** @brief Retrieves the reference to one of the timer's remaining time */
-            decltype(auto) timer(const Timer askedTimer) {
+            [[nodiscard]] decltype(auto) timer(const Timer askedTimer) {
                 return m_hardware.timers().timer(askedTimer);
             }
 

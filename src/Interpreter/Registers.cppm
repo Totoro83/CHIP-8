@@ -26,20 +26,20 @@ namespace chip8 {
 
     class Registers final {
         public:
-            decltype(auto) vx(this auto&& self, const VxRegister accessedRegister) noexcept {
+            [[nodiscard]] decltype(auto) vx(this auto&& self, const VxRegister accessedRegister) noexcept {
                 return self.m_vxRegisters.at(static_cast<int>(accessedRegister));
             }
 
             /// @note Don't write any value outside the range 0x000-0xFFF
-            decltype(auto) i(this auto&& self) noexcept {
+            [[nodiscard]] decltype(auto) i(this auto&& self) noexcept {
                 return (self.m_iRegister);
             }
 
-            auto getVxRange(this auto&& self) noexcept {
+            [[nodiscard]] auto getVxRange(this auto&& self) noexcept {
                 return std::ranges::subrange(self.m_vxRegisters.begin(), self.m_vxRegisters.end());
             }
 
-            decltype(auto) programCounter(this auto&& self) noexcept {
+            [[nodiscard]] decltype(auto) programCounter(this auto&& self) noexcept {
                 return (self.m_programCounter);
             }
 
