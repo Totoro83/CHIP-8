@@ -1,5 +1,6 @@
 ﻿module;
 #include <algorithm>
+#include <chrono>
 module Interpreter;
 import :InputOutputInstructionExecutor;
 
@@ -13,6 +14,12 @@ namespace chip8 {
                 const sixtiethsOfSecond duration { registers().vx(reg) };
                 timers().timer(Timer::Delay) = duration;
                 break;
+            case InputOutputOperation::GetDelayTimer: {
+                const auto delayTimerDuration = timers().timer(Timer::Delay);
+                const auto sixtiethsOfSecondsInDelayTimer = std::chrono::ceil<sixtiethsOfSecond>(delayTimerDuration);
+                registers().vx(reg) = sixtiethsOfSecondsInDelayTimer.count();
+            }
+            break;
             case InputOutputOperation::IncrementIRegister:
                 registers().i() += registers().vx(reg);
                 break;

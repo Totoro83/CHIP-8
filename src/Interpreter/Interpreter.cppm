@@ -89,6 +89,11 @@ namespace chip8 {
                 return m_hardware.timers().timer(askedTimer);
             }
 
+            /** @brief Returns the duration of a single instruction execution */
+            [[nodiscard]] Duration instructionDuration() const noexcept {
+                return m_instructionDuration;
+            }
+
             /** @brief Fetch and execute an instruction, advancing the program counter accordingly */
             void fetchAndExecute() noexcept;
 
@@ -120,7 +125,7 @@ namespace chip8 {
                 ToRegister,
             };
 
-            Hardware m_hardware;
+            Hardware m_hardware { };
             Duration m_notConsumedTime { };
             Duration m_instructionDuration;
     };
