@@ -28,6 +28,7 @@ namespace chip8 {
         BinaryOperation = 0x8,
         StoreInIRegister = 0xA,
         IndexedJump = 0xB,
+        Keys = 0xE,
         InputOutput = 0xF
     };
 

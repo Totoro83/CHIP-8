@@ -2,13 +2,12 @@ module;
 #include <chrono>
 #include <ratio>
 export module Interpreter;
-export import :Registers;
-export import :Memory;
-export import :MemoryMap;
 export import :InstructionExecutor;
-export import :Stack;
-export import :Timers;
 export import :Hardware;
+export import :MemoryMap;
+export import :Registers;
+export import :Keys;
+export import :AdditionalInstructionEffect;
 
 namespace chip8 {
     /** @brief The class representing the interpreter. */
@@ -92,6 +91,16 @@ namespace chip8 {
             /** @brief Returns the duration of a single instruction execution */
             [[nodiscard]] Duration instructionDuration() const noexcept {
                 return m_instructionDuration;
+            }
+
+            /** @brief Set a key with a specific value */
+            void setKey(const Key key, const bool value) {
+                m_hardware.keys().setKey(key, value);
+            }
+
+            /** @brief Returns if a key is set */
+            [[nodiscard]] bool isKeySet(const Key key) const {
+                return m_hardware.keys().isKeySet(key);
             }
 
             [[nodiscard]] bool isPlayingSound() const noexcept {

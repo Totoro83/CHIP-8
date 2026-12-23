@@ -5,6 +5,7 @@ import :InstructionDecoding;
 import :BinaryInstructionExecutor;
 import :InputOutputInstructionExecutor;
 import :MiscellaneousInstructionExecutor;
+import :KeysInstructionExecutor;
 
 namespace chip8 {
     AdditionalInstructionEffect InstructionExecutor::operator()(const uint16_t instruction) const noexcept {
@@ -79,6 +80,12 @@ namespace chip8 {
                 const auto address = getAddress(instruction);
                 registers().programCounter() = (address + registers().vx(VxRegister::V0)) % memory().size();
                 return AdditionalInstructionEffect::DontIncrementProgramCounter;
+            }
+            case InstructionCategory::Keys: {
+                const auto reg { getRegister(instruction, InstructionNibblePart::Bits8To11) };
+                const auto type { getByte(instruction, InstructionBytePart::Bits0To7) };
+                const KeysInstructionExecutor executor { hardware() };
+                return executor(static_cast<KeyOperation>(type), reg);
             }
             case InstructionCategory::InputOutput: {
                 const auto type { getByte(instruction, InstructionBytePart::Bits0To7) };
