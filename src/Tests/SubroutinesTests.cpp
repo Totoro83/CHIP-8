@@ -50,7 +50,7 @@ TEST_CASE("0x00EE instruction stops a coroutine") {
     auto additionalEffect = interpreter.execute(0x00EE);
 
     // Assert
-    REQUIRE(interpreter.programCounter() == startingAddress);
+    REQUIRE(interpreter.programCounter() == startingAddress + 2);
     REQUIRE(additionalEffect == AdditionalInstructionEffect::DontIncrementProgramCounter);
     REQUIRE(interpreter.stack().size() == 0);
 }
@@ -78,6 +78,6 @@ TEST_CASE("Subroutines can be nested") {
     interpreter.execute(0x00EE); // Return from the subroutine
 
     // Assert
-    REQUIRE(interpreter.programCounter() == 0x300);
+    REQUIRE(interpreter.programCounter() == 0x302);
     REQUIRE(interpreter.stack().size() == 1);
 }

@@ -8,7 +8,7 @@ namespace chip8 {
         switch (operation) {
             case MiscellaneousOperation::ReturnFromSubroutine: {
                 if (!stack().empty()) {
-                    registers().programCounter() = stack().top();
+                    registers().programCounter() = stack().top() + 2;
                     stack().pop();
                     return AdditionalInstructionEffect::DontIncrementProgramCounter;
                 }
