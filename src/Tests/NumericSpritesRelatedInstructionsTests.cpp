@@ -12,6 +12,7 @@ import InterpreterTestUtilities;
 using namespace chip8;
 
 TEST_CASE("0xF*29 instructions load the address of a digit sprite") {
+    // Arrange
     using namespace std::views;
 
     const std::vector<std::vector<uint8_t>> digits = {
@@ -33,7 +34,6 @@ TEST_CASE("0xF*29 instructions load the address of a digit sprite") {
         { 0xF0, 0x80, 0xF0, 0x80, 0x80 },
     };
 
-    Interpreter interpreter;
     const auto digit = GENERATE_COPY(range(0, static_cast<int>(digits.size())));
     auto expectedSequence = digits[digit];
     const uint8_t startingAddress = GENERATE(0x00, 0x0F);
@@ -41,29 +41,37 @@ TEST_CASE("0xF*29 instructions load the address of a digit sprite") {
     const auto digitRegister = static_cast<VxRegister>(digitRegisterIndex);
     const uint16_t instruction = 0xF029 | digitRegisterIndex << 8;
     CAPTURE(digit, startingAddress, digitRegisterIndex);
+
+    Interpreter interpreter;
     interpreter.iRegister() = startingAddress;
     interpreter.vxRegister(digitRegister) = digit;
 
+    // Act
     auto additionalEffect = interpreter.execute(instruction);
 
+    // Assert
     auto memory = getMemoryRange(interpreter, interpreter.iRegister(), expectedSequence.size());
     CHECK_THAT(memory, Catch::Matchers::RangeEquals(expectedSequence));
     REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
 }
 
 TEST_CASE("0xF*33 instructions store the hexadecimal digits of a register in memory") {
-    Interpreter interpreter;
+    // Arrange
     const uint16_t address = GENERATE(0x200, 0x800, 0xFFD);
     const uint8_t digitRegisterIndex = GENERATE(0x0, 0xF);
     const uint8_t value = GENERATE(0x0, 0xF, 0x10, 0xFF);
     const auto digitRegister = static_cast<VxRegister>(digitRegisterIndex);
     const uint16_t instruction = 0xF033 | digitRegisterIndex << 8;
     CAPTURE(address, digitRegisterIndex);
+
+    Interpreter interpreter;
     interpreter.vxRegister(digitRegister) = value;
     interpreter.iRegister() = address;
 
+    // Act
     auto additionalEffect = interpreter.execute(instruction);
 
+    // Assert
     const std::vector expectedSequence = { (value / 100), (value / 10 % 10), (value % 10) };
     auto memory = getMemoryRange(interpreter, interpreter.iRegister(), expectedSequence.size());
     CHECK_THAT(memory, Catch::Matchers::RangeEquals(expectedSequence));
@@ -71,11 +79,14 @@ TEST_CASE("0xF*33 instructions store the hexadecimal digits of a register in mem
 }
 
 TEST_CASE("0xF*33 instructions run even if not enough memory is available") {
-    Interpreter interpreter;
+    // Arrange
     const uint16_t address = GENERATE(0xFFE, 0xFFF);
-    interpreter.iRegister() = address;
-    constexpr uint16_t instruction = 0xF033 | 0x0F << 8;
     CAPTURE(address);
 
+    Interpreter interpreter;
+    interpreter.iRegister() = address;
+    constexpr uint16_t instruction = 0xF033 | 0x0F << 8;
+
+    // Act + Assert
     REQUIRE_NOTHROW(interpreter.execute(instruction));
 }

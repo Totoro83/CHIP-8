@@ -6,39 +6,46 @@ import Interpreter;
 using namespace chip8;
 
 TEST_CASE("Skip instructions comparing to constants tests") {
-    Interpreter interpreter;
     const uint8_t matchedValue = GENERATE(0x00, 0xFF);
     const uint8_t registerIndex = GENERATE(0x0, 0xF);
     const auto reg = static_cast<VxRegister>(registerIndex);
     const uint8_t registerValue = GENERATE(0x00, 0xFF);
     CAPTURE(matchedValue, registerIndex, registerValue);
+
+    Interpreter interpreter;
     interpreter.vxRegister(reg) = registerValue;
 
     SECTION("0x3*** instructions skip if Vx equals the specified value") {
+        // Arrange
         const uint16_t instruction = 0x3000 | registerIndex << 8 | matchedValue;
         const auto expectedAdditionalEffect = matchedValue == registerValue
                                                   ? AdditionalInstructionEffect::SkipNextInstruction
                                                   : AdditionalInstructionEffect::None;
 
+        // Act
         auto additionalEffect = interpreter.execute(instruction);
 
+        // Assert
         REQUIRE(additionalEffect == expectedAdditionalEffect);
     }
 
     SECTION("0x4*** instructions skip if Vx is different from the specified value") {
+        // Arrange
         const uint16_t instruction = 0x4000 | registerIndex << 8 | matchedValue;
         const auto expectedAdditionalEffect = matchedValue == registerValue
                                                   ? AdditionalInstructionEffect::None
                                                   : AdditionalInstructionEffect::SkipNextInstruction;
 
+        // Act
         auto additionalEffect = interpreter.execute(instruction);
 
+        // Assert
         REQUIRE(additionalEffect == expectedAdditionalEffect);
     }
 }
 
 TEST_CASE("0x5*** instructions skip if two registers are equal") {
-    Interpreter interpreter;
+    // Arrange
     const uint8_t value1 = GENERATE(0x00, 0xFF);
     const uint8_t value2 = GENERATE(0x00, 0xFF);
     const uint8_t registerIndex1 = GENERATE(0x0, 0xF);
@@ -50,25 +57,33 @@ TEST_CASE("0x5*** instructions skip if two registers are equal") {
                                               ? AdditionalInstructionEffect::SkipNextInstruction
                                               : AdditionalInstructionEffect::None;
     CAPTURE(value1, value2, registerIndex1, registerIndex2);
+
+    Interpreter interpreter;
     interpreter.vxRegister(register1) = value1;
     interpreter.vxRegister(register2) = value2;
 
+    // Act
     auto additionalEffect = interpreter.execute(instruction);
 
+    // Assert
     REQUIRE(additionalEffect == expectedAdditionalEffect);
 }
 
 TEST_CASE("Skipping Instructions advance the program cointer by 4 when matching") {
-    Interpreter interpreter;
+    // Arrange
     const uint8_t registerValue = GENERATE(0x00, 0xFF);
     const uint8_t instructionType = GENERATE(0x30, 0x40);
     const uint16_t expectedPCOffset = registerValue == 0x00 ^ instructionType == 0x40 ? 4 : 2;
     CAPTURE(registerValue, instructionType);
+
+    Interpreter interpreter;
     interpreter.vxRegister(VxRegister::V0) = registerValue;
     interpreter.memoryCell(MemoryMap::RomStart) = instructionType;
     interpreter.memoryCell(MemoryMap::RomStart + 1) = 0x00;
 
+    // Act
     interpreter.fetchAndExecute();
 
+    // Assert
     REQUIRE(interpreter.programCounter() == MemoryMap::RomStart + expectedPCOffset);
 }
