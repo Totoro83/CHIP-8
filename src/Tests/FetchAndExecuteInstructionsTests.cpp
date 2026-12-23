@@ -5,12 +5,13 @@
 #include "catch2/matchers/catch_matchers_range_equals.hpp"
 
 import Interpreter;
+import InterpreterTestUtilities;
 
 using namespace chip8;
 
 TEST_CASE("The first executed instruction is the first instruction in a rom") {
     // Arrange
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
 
     // Assert
     REQUIRE(interpreter.programCounter() == MemoryMap::RomStart);
@@ -27,7 +28,7 @@ TEST_CASE("Instructions are correctly fetched and executed") {
     const uint16_t instruction = instructionType << 8 | registerIndex << 8 | target;
     CAPTURE(target, address, registerIndex, instructionType);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.vxRegister(reg) = 0x10;
     interpreter.programCounter() = address;
     interpreter.memoryCell(address) = instruction >> 8;
@@ -47,7 +48,7 @@ TEST_CASE("Fetch and execute keeps the program counter in bounds") {
     const uint16_t instruction = GENERATE(0x6000, 0x3000);
     CAPTURE(instruction);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.vxRegister(VxRegister::V0) = 0;
     interpreter.programCounter() = 0xFFE;
     interpreter.memoryCell(interpreter.programCounter()) = instruction >> 8;

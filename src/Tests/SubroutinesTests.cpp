@@ -10,7 +10,7 @@ using namespace chip8;
 
 TEST_CASE("Initially the stack is empty") {
     // Arrange
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
 
     // Assert
     REQUIRE(interpreter.stack().empty());
@@ -23,7 +23,7 @@ TEST_CASE("0x2*** instructions start a coroutine") {
     uint16_t instruction = 0x2000 | targetAddress;
     CAPTURE(startingAddress, targetAddress);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.programCounter() = startingAddress;
 
     // Act
@@ -42,7 +42,7 @@ TEST_CASE("0x00EE instruction stops a coroutine") {
     const uint16_t startRoutineInstruction = 0x2000 | startingAddress;
     CAPTURE(startingAddress);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.programCounter() = startingAddress;
     interpreter.execute(startRoutineInstruction);
 
@@ -57,7 +57,7 @@ TEST_CASE("0x00EE instruction stops a coroutine") {
 
 TEST_CASE("Executing 0x00EE instructions with empty stack ignores the instruction") {
     // Arrange
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
 
     // Act
     auto additionalEffect = interpreter.execute(0x00EE);
@@ -68,7 +68,7 @@ TEST_CASE("Executing 0x00EE instructions with empty stack ignores the instructio
 
 TEST_CASE("Subroutines can be nested") {
     // Arrange
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
 
     // Act
     interpreter.execute(0x2300); // Execute subroutine at address 0x300

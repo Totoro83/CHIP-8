@@ -4,6 +4,7 @@
 #include "catch2/matchers/catch_matchers_range_equals.hpp"
 
 import Interpreter;
+import InterpreterTestUtilities;
 
 using namespace chip8;
 
@@ -17,7 +18,7 @@ TEST_CASE("0x8**0 instructions assign the value of one register to another") {
     const uint8_t targetValue = GENERATE(0x00, 0x20);
     CAPTURE(register1Index, register2Index, initialValue, targetValue);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     const uint16_t instruction = 0x8000 | (register1Index << 8) | (register2Index << 4);
     interpreter.vxRegister(register1) = initialValue;
     interpreter.vxRegister(register2) = targetValue;
@@ -39,7 +40,7 @@ TEST_CASE("Bitwise instruction tests") {
     const uint8_t value2 = GENERATE(0x00, 0xFF);
     CAPTURE(register1Index, register2Index, value1, value2);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.vxRegister(register1) = value1;
     interpreter.vxRegister(register2) = value2;
 
@@ -92,7 +93,7 @@ TEST_CASE("Arithmetic instruction tests") {
     const uint8_t value2 = GENERATE(0x00, 0x10, 0xFF);
     CAPTURE(register1Index, register2Index, value1, value2);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.vxRegister(register1) = value1;
     interpreter.vxRegister(register2) = value2;
 

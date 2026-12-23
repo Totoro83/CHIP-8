@@ -5,6 +5,7 @@
 #include "catch2/matchers/catch_matchers_range_equals.hpp"
 
 import Interpreter;
+import InterpreterTestUtilities;
 
 using namespace chip8;
 
@@ -18,7 +19,7 @@ TEST_CASE("Registers Vx can be independently read and written") {
     const auto register2 { static_cast<VxRegister>(registerIndex2) };
     CAPTURE(value1, registerIndex1, registerIndex2);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
 
     // Act
     interpreter.vxRegister(register1) = value1;
@@ -33,7 +34,7 @@ TEST_CASE("Registers Vx can be independently read and written") {
 
 TEST_CASE("Register I can contain 12 bits wide values") {
     // Arrange
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     const uint16_t value = GENERATE(0, 0xFFF);
     CAPTURE(value);
 

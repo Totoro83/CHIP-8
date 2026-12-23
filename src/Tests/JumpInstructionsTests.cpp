@@ -2,6 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 
 import Interpreter;
+import InterpreterTestUtilities;
 
 using namespace chip8;
 
@@ -12,7 +13,7 @@ TEST_CASE("0x1*** instructions jump to address") {
     const uint16_t instruction = 0x1000 | targetAddress;
     CAPTURE(startingAddress, targetAddress);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.programCounter() = startingAddress;
 
     // Act
@@ -31,7 +32,7 @@ TEST_CASE("0xB*** instructions jump to address + V0") {
     const uint8_t offset = GENERATE(0x0, 0x0F, 0xFF);
     CAPTURE(startingAddress, targetAddress, offset);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.programCounter() = startingAddress;
     interpreter.vxRegister(VxRegister::V0) = offset;
 
@@ -48,7 +49,7 @@ TEST_CASE("0xB*** instructions don't jump to out of bound memory") {
     // Arrange
     constexpr uint16_t instruction = 0xB000 | 0xFF;
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.vxRegister(VxRegister::V0) = 0xFF;
 
     // Act
@@ -63,7 +64,7 @@ TEST_CASE("Fetching and executing jump instructions don't increment the program 
     const uint16_t instruction = GENERATE(0x1300, 0xB300);
     CAPTURE(instruction);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.vxRegister(VxRegister::V0) = 0x0;
     interpreter.memoryCell(MemoryMap::RomStart) = instruction >> 8;
     interpreter.memoryCell(MemoryMap::RomStart + 1) = instruction & 0xFF;

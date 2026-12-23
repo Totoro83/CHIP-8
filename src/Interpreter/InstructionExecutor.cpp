@@ -81,6 +81,12 @@ namespace chip8 {
                 registers().programCounter() = (address + registers().vx(VxRegister::V0)) % memory().size();
                 return AdditionalInstructionEffect::DontIncrementProgramCounter;
             }
+            case InstructionCategory::GenerateRandomNumber: {
+                const auto reg { getRegister(instruction, InstructionNibblePart::Bits8To11) };
+                const auto mask = getByte(instruction, InstructionBytePart::Bits0To7);
+                registers().vx(reg) = m_randomGeneratorFunction() & mask;
+                break;
+            }
             case InstructionCategory::Keys: {
                 const auto reg { getRegister(instruction, InstructionNibblePart::Bits8To11) };
                 const auto type { getByte(instruction, InstructionBytePart::Bits0To7) };

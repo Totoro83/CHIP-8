@@ -1,6 +1,9 @@
 module;
 #include <chrono>
+#include <functional>
+#include <random>
 #include <ratio>
+#include <utility>
 export module Interpreter;
 export import :InstructionExecutor;
 export import :Hardware;
@@ -16,8 +19,9 @@ namespace chip8 {
             /** @brief The type representing time intervals in the interpreter. */
             using Duration = std::chrono::duration<uintmax_t, std::ratio<1, 3'000'000'000>>;
 
-            explicit Interpreter(const Duration instructionDuration = std::chrono::milliseconds(2)) :
-                m_instructionDuration(instructionDuration) { }
+            explicit Interpreter(const Duration instructionDuration,
+                                 std::function<uint8_t()> generator) :
+                m_randomGeneratorFunction { std::move(generator) }, m_instructionDuration(instructionDuration) { }
 
             /**
              * @brief Retrieves the reference to the value of the specified Vx register.
@@ -79,7 +83,7 @@ namespace chip8 {
              * @return Additional effects during the normal fetch-and-execute cycle.
              */
             AdditionalInstructionEffect execute(const uint16_t instruction) noexcept {
-                const auto executor = InstructionExecutor { m_hardware };
+                const auto executor = InstructionExecutor { m_hardware, m_randomGeneratorFunction };
                 return executor(instruction);
             }
 
@@ -140,6 +144,7 @@ namespace chip8 {
             };
 
             Hardware m_hardware { };
+            std::function<uint8_t()> m_randomGeneratorFunction;
             Duration m_notConsumedTime { };
             Duration m_instructionDuration;
     };

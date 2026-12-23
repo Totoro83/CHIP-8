@@ -42,7 +42,7 @@ TEST_CASE("0xF*29 instructions load the address of a digit sprite") {
     const uint16_t instruction = 0xF029 | digitRegisterIndex << 8;
     CAPTURE(digit, startingAddress, digitRegisterIndex);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.iRegister() = startingAddress;
     interpreter.vxRegister(digitRegister) = digit;
 
@@ -64,7 +64,7 @@ TEST_CASE("0xF*33 instructions store the hexadecimal digits of a register in mem
     const uint16_t instruction = 0xF033 | digitRegisterIndex << 8;
     CAPTURE(address, digitRegisterIndex);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.vxRegister(digitRegister) = value;
     interpreter.iRegister() = address;
 
@@ -83,7 +83,7 @@ TEST_CASE("0xF*33 instructions run even if not enough memory is available") {
     const uint16_t address = GENERATE(0xFFE, 0xFFF);
     CAPTURE(address);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.iRegister() = address;
     constexpr uint16_t instruction = 0xF033 | 0x0F << 8;
 

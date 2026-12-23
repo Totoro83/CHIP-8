@@ -5,6 +5,7 @@
 #include "catch2/matchers/catch_matchers_range_equals.hpp"
 
 import Interpreter;
+import InterpreterTestUtilities;
 
 using namespace chip8;
 
@@ -14,7 +15,7 @@ TEST_CASE("Constant instruction tests") {
     const auto reg = static_cast<VxRegister>(registerIndex);
     CAPTURE(initialValue, registerIndex);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.vxRegister(reg) = initialValue;
 
     SECTION("0x6*** instructions set the value chosen on the right register") {

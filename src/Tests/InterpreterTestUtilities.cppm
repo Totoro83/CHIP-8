@@ -3,11 +3,25 @@
 #include <concepts>
 #include <chrono>
 #include <limits>
+#include <functional>
 export module InterpreterTestUtilities;
 import Interpreter;
 
 export namespace chip8 {
     using sixtiethsOfSecond = std::chrono::duration<uintmax_t, std::ratio<1, 60>>;
+
+    uint8_t zeroNumberGenerator() {
+        return 0;
+    }
+
+    Interpreter createInterpreter(const std::function<uint8_t()>& numberGenerator = zeroNumberGenerator) {
+        return Interpreter { std::chrono::microseconds(2), numberGenerator };
+    }
+
+    Interpreter createInterpreter(const Interpreter::Duration instructionDuration,
+                                  const std::function<uint8_t()>& numberGenerator = zeroNumberGenerator) {
+        return Interpreter { instructionDuration, numberGenerator };
+    }
 
     template <std::integral StartType, std::integral SizeType = uint16_t>
     decltype(auto) getMemoryRange(Interpreter& interpreter, StartType start, SizeType size = 0xFFF) {

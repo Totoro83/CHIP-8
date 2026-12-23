@@ -11,7 +11,7 @@ using namespace std::literals;
 
 TEST_CASE("Initially there is no sound playing") {
     // Arrange
-    const Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
 
     // Assert
     CHECK(interpreter.isPlayingSound() == false);
@@ -25,7 +25,7 @@ TEST_CASE("0xF*18 instructions play sound") {
     const uint16_t instruction = 0xF018 | registerIndex << 8;
     const uint8_t value = GENERATE(0x02, 0xFF);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.vxRegister(reg) = value;
     CAPTURE(registerIndex, value);
 
@@ -41,7 +41,7 @@ TEST_CASE("0xF*18 instructions play sound") {
 TEST_CASE("The audio stops when the audio timer reaches 0 but not before") {
     sixtiethsOfSecond instructionDuration { 1 };
 
-    Interpreter interpreter { instructionDuration };
+    Interpreter interpreter { createInterpreter(instructionDuration) };
     loadRom(interpreter, std::array {
                 0x6002, // Loads 0x02 in V0
                 0xF018, // Plays a sound for V0/60 seconds
@@ -74,7 +74,7 @@ TEST_CASE("The audio does not start if the timer is set less than 2/60 seconds")
     const auto value = GENERATE(0x01, 0x02);
     CAPTURE(value);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.vxRegister(VxRegister::V0) = value;
 
     // Act

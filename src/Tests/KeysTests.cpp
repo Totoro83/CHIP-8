@@ -1,8 +1,9 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "catch2/generators/catch_generators.hpp"
-#include <catch2/generators/catch_generators_range.hpp>
+#include "catch2/generators/catch_generators_range.hpp"
 
 import Interpreter;
+import InterpreterTestUtilities;
 
 using namespace chip8;
 
@@ -10,7 +11,7 @@ TEST_CASE("Pressing a key set that key only as pressed") {
     // Arrange
     const auto keyPressed = static_cast<Key>(GENERATE(range(0, 16)));
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
 
     // Act
     interpreter.setKey(keyPressed, true);
@@ -28,7 +29,7 @@ TEST_CASE("Setting an invalid key throws") {
     const auto keyIndex = GENERATE(-1, 16);
     const auto key = static_cast<Key>(keyIndex);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
 
     // Act + Assert
     REQUIRE_THROWS_AS(interpreter.setKey(key, true), std::out_of_range);
@@ -39,7 +40,7 @@ TEST_CASE("Reading an invalid key throws") {
     const auto keyIndex = GENERATE(-1, 16);
     const auto key = static_cast<Key>(keyIndex);
 
-    const Interpreter interpreter;
+    const Interpreter interpreter { createInterpreter() };
 
     // Act + Assert
     REQUIRE_THROWS_AS(interpreter.isKeySet(key), std::out_of_range);
@@ -48,7 +49,7 @@ TEST_CASE("Reading an invalid key throws") {
 TEST_CASE("Set keys can be deselected") {
     // Arrange
     const auto key = static_cast<Key>(GENERATE(range(0, 16)));
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
 
     // Act
     interpreter.setKey(key, true);
@@ -65,7 +66,7 @@ TEST_CASE("Key instructions tests") {
     const auto reg = static_cast<VxRegister>(registerIndex);
     CAPTURE(key, registerValue, registerIndex);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.setKey(key, true);
     interpreter.vxRegister(reg) = registerValue;
 

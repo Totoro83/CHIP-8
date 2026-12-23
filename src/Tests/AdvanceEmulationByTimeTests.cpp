@@ -12,7 +12,7 @@ TEST_CASE("Advancing time tests") {
     const auto instructionDuration = halfInstructionDuration * 2;
     CAPTURE(halfInstructionDuration);
 
-    Interpreter interpreter(instructionDuration);
+    Interpreter interpreter { createInterpreter(instructionDuration) };
     loadRom(interpreter, std::array { 0x6001, 0x6002, 0x6003 });
 
     SECTION("Advancing emulation by time executes instructions") {

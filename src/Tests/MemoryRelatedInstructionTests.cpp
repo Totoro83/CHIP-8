@@ -16,7 +16,7 @@ TEST_CASE("0xA*** instructions load an address in the I register") {
     const uint16_t instruction = 0xA000 | address;
     CAPTURE(initialAddress, address);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.iRegister() = initialAddress;
 
     // Act
@@ -36,7 +36,7 @@ TEST_CASE("0xF*1E instructions increment the I register by the amount of a Vx re
     const uint16_t instruction = 0xF01E | registerIndex << 8;
     CAPTURE(initialAddress, increment, registerIndex);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.iRegister() = initialAddress;
     interpreter.vxRegister(reg) = increment;
 
@@ -58,7 +58,7 @@ TEST_CASE("Memory read and write instruction tests") {
     const auto elementCount = lastRegisterIndex + 1;
     CAPTURE(initialAddress, lastRegisterIndex, startingValue);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.iRegister() = initialAddress;
 
     const auto expectedSequence = iota(startingValue) | take(elementCount);
@@ -100,7 +100,7 @@ TEST_CASE("Memory read and write instruction tests") {
 }
 
 TEST_CASE("Memory read and write out of bound tests") {
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.iRegister() = 0xFFF;
 
     SECTION("0xF*55 instructions run even if not enough memory is available") {

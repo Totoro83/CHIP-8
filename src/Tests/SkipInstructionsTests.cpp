@@ -2,6 +2,7 @@
 #include "catch2/catch_test_macros.hpp"
 
 import Interpreter;
+import InterpreterTestUtilities;
 
 using namespace chip8;
 
@@ -12,7 +13,7 @@ TEST_CASE("Skip instructions comparing to constants tests") {
     const uint8_t registerValue = GENERATE(0x00, 0xFF);
     CAPTURE(matchedValue, registerIndex, registerValue);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.vxRegister(reg) = registerValue;
 
     SECTION("0x3*** instructions skip if Vx equals the specified value") {
@@ -58,7 +59,7 @@ TEST_CASE("0x5*** instructions skip if two registers are equal") {
                                               : AdditionalInstructionEffect::None;
     CAPTURE(value1, value2, registerIndex1, registerIndex2);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.vxRegister(register1) = value1;
     interpreter.vxRegister(register2) = value2;
 
@@ -76,7 +77,7 @@ TEST_CASE("Skipping Instructions advance the program cointer by 4 when matching"
     const uint16_t expectedPCOffset = registerValue == 0x00 ^ instructionType == 0x40 ? 4 : 2;
     CAPTURE(registerValue, instructionType);
 
-    Interpreter interpreter;
+    Interpreter interpreter { createInterpreter() };
     interpreter.vxRegister(VxRegister::V0) = registerValue;
     interpreter.memoryCell(MemoryMap::RomStart) = instructionType;
     interpreter.memoryCell(MemoryMap::RomStart + 1) = 0x00;
