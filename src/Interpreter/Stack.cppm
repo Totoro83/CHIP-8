@@ -6,6 +6,8 @@ export module Interpreter:Stack;
 namespace chip8 {
     /** @brief A stack of 16-bit values for the interpreter. */
     class Stack final : std::stack<uint16_t> {
+        using base = std::stack<uint16_t>;
+
         public:
             /** @brief The type of values stored in the stack. */
             using value_type = value_type;
@@ -28,12 +30,12 @@ namespace chip8 {
              *
              * @note The stack must not be empty.
              */
-            using std::stack<uint16_t>::pop;
+            using base::pop;
 
             /** @brief Checks whether the stack is empty. */
-            using std::stack<uint16_t>::empty;
+            using base::empty;
             /** @brief Retrieves the number of values in the stack. */
-            using std::stack<uint16_t>::size;
+            using base::size;
 
             /**
              * @brief Adds a value to the top of the stack.
@@ -56,8 +58,5 @@ namespace chip8 {
             friend void swap(Stack& lhs, Stack& rhs) noexcept {
                 lhs.swap(rhs);
             }
-
-        private:
-            using base = std::stack<uint16_t>;
     };
 }
