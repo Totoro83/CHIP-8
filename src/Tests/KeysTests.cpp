@@ -58,25 +58,42 @@ TEST_CASE("Set keys can be deselected") {
     REQUIRE_FALSE(interpreter.isKeySet(key));
 }
 
-TEST_CASE("0xE*9E instructions skip when a key is pressed") {
-    // Arrange
+TEST_CASE("Key instructions tests") {
     const auto key = static_cast<Key>(GENERATE(range(0, 16)));
     const auto registerValue = GENERATE(0x0, 0x1, 0xF);
     const auto registerIndex = GENERATE(0x0, 0x1, 0xF);
     const auto reg = static_cast<VxRegister>(registerIndex);
-    const auto instruction = 0xE09E | registerIndex << 8;
-    CAPTURE(key, registerValue);
+    CAPTURE(key, registerValue, registerIndex);
 
     Interpreter interpreter;
     interpreter.setKey(key, true);
     interpreter.vxRegister(reg) = registerValue;
 
-    // Assert
-    auto additionalEffect = interpreter.execute(instruction);
+    SECTION("0xE*9E instructions skip when a key is pressed") {
+        // Arrange
+        const auto instruction = 0xE09E | registerIndex << 8;
 
-    // Assert
-    auto expectedEffect = static_cast<uint8_t>(key) == registerValue
-                              ? AdditionalInstructionEffect::SkipNextInstruction
-                              : AdditionalInstructionEffect::None;
-    CHECK(additionalEffect == expectedEffect);
+        // Assert
+        auto additionalEffect = interpreter.execute(instruction);
+
+        // Assert
+        auto expectedEffect = static_cast<uint8_t>(key) == registerValue
+                                  ? AdditionalInstructionEffect::SkipNextInstruction
+                                  : AdditionalInstructionEffect::None;
+        CHECK(additionalEffect == expectedEffect);
+    }
+
+    SECTION("0xE*A1 instructions skip when a key is not pressed") {
+        // Arrange
+        const auto instruction = 0xE0A1 | registerIndex << 8;
+
+        // Assert
+        auto additionalEffect = interpreter.execute(instruction);
+
+        // Assert
+        auto expectedEffect = static_cast<uint8_t>(key) == registerValue
+                                  ? AdditionalInstructionEffect::None
+                                  : AdditionalInstructionEffect::SkipNextInstruction;
+        CHECK(additionalEffect == expectedEffect);
+    }
 }

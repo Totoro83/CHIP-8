@@ -5,6 +5,7 @@ import :GenericInstructionExecutor;
 namespace chip8 {
     enum class KeyOperation {
         SkipIfKeyPressed = 0x9E,
+        SkipIfKeyNotPressed = 0xA1,
     };
 
     class KeysInstructionExecutor final : public GenericInstructionExecutor {
