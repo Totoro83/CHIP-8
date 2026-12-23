@@ -73,7 +73,7 @@ TEST_CASE("Key instructions tests") {
         // Arrange
         const auto instruction = 0xE09E | registerIndex << 8;
 
-        // Assert
+        // Act
         auto additionalEffect = interpreter.execute(instruction);
 
         // Assert
@@ -87,7 +87,7 @@ TEST_CASE("Key instructions tests") {
         // Arrange
         const auto instruction = 0xE0A1 | registerIndex << 8;
 
-        // Assert
+        // Act
         auto additionalEffect = interpreter.execute(instruction);
 
         // Assert
