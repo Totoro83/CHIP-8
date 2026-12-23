@@ -103,6 +103,7 @@ namespace chip8 {
                 return m_hardware.keys().isKeySet(key);
             }
 
+            /** @brief Returns the current sound status */
             [[nodiscard]] bool isPlayingSound() const noexcept {
                 return m_hardware.audio().isPlayingSound();
             }
