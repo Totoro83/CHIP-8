@@ -1,6 +1,7 @@
 module;
 #include <chrono>
 #include <functional>
+#include <mdspan>
 #include <random>
 #include <ratio>
 #include <utility>
@@ -10,6 +11,8 @@ export import :Hardware;
 export import :MemoryMap;
 export import :Registers;
 export import :Keys;
+export import :Timers;
+export import : Screen;
 export import :AdditionalInstructionEffect;
 
 namespace chip8 {
@@ -117,6 +120,11 @@ namespace chip8 {
 
             /** @brief Simulates execution for the specified time interval */
             void simulateFor(Duration timeInterval) noexcept;
+
+            [[nodiscard]]
+            decltype(auto) getScreenData(this auto&& self) noexcept {
+                return self.m_hardware.screen();
+            }
 
         private:
             enum class BinaryOperation {

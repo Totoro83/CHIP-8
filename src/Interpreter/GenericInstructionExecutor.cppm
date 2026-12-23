@@ -32,6 +32,10 @@ namespace chip8 {
                 return m_hardware.audio();
             }
 
+            [[nodiscard]] Screen& screen() const noexcept {
+                return m_hardware.screen();
+            }
+
         private:
             Hardware& m_hardware;
     };

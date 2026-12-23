@@ -5,6 +5,7 @@ import :Stack;
 import :Timers;
 import :Audio;
 import :Keys;
+import :Screen;
 
 namespace chip8 {
     class Hardware {
@@ -33,6 +34,10 @@ namespace chip8 {
                 return (self.m_keys);
             }
 
+            [[nodiscard]] decltype(auto) screen(this auto&& self) noexcept {
+                return (self.m_screen);
+            }
+
         private:
             Registers m_registers { };
             Memory m_memory { };
@@ -40,5 +45,6 @@ namespace chip8 {
             Timers m_timers { };
             Audio m_audio { };
             Keys m_keys { };
+            Screen m_screen { };
     };
 }

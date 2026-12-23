@@ -3,6 +3,7 @@ import :GenericInstructionExecutor;
 
 namespace chip8 {
     enum class MiscellaneousOperation {
+        ClearScreen = 0xE0,
         ReturnFromSubroutine = 0xEE,
     };
 
