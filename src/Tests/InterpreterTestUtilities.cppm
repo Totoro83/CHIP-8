@@ -51,7 +51,8 @@ export namespace chip8 {
         requires std::integral<std::ranges::range_value_t<decltype(rom)>>
         && (std::numeric_limits<std::ranges::range_value_t<decltype(rom)>>::max() >=
             std::numeric_limits<uint16_t>::max()) {
-        auto memory = getMemoryRange(interpreter, MemoryMap::RomStart).begin();
+        auto memoryRange = getMemoryRange(interpreter, MemoryMap::RomStart);
+        auto memory = memoryRange.begin();
         for (const auto value : rom) {
             *memory++ = value >> 8;
             *memory++ = value & 0xFF;
