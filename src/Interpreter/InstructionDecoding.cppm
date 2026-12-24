@@ -29,6 +29,7 @@ namespace chip8 {
         StoreInIRegister = 0xA,
         IndexedJump = 0xB,
         GenerateRandomNumber = 0xC,
+        DrawSprite = 0xD,
         Keys = 0xE,
         InputOutput = 0xF
     };

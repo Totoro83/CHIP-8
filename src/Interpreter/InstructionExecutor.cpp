@@ -16,6 +16,37 @@ namespace chip8 {
                 const MiscellaneousInstructionExecutor executor { hardware() };
                 return executor(operation);
             }
+            case InstructionCategory::DrawSprite: {
+                const auto screen2D = screen().view2D();
+                const auto register1 = getRegister(instruction, InstructionNibblePart::Bits8To11);
+                const auto register2 = getRegister(instruction, InstructionNibblePart::Bits4to7);
+                const auto positionX = registers().vx(register1);
+                const auto positionY = registers().vx(register2);
+                const auto height = getNibble(instruction, InstructionNibblePart::Bits0To3);
+                bool hasUnsetPixels = false;
+
+                for (int y = 0; y < height; ++y) {
+                    const int rowPointer = registers().i() + y;
+                    if (rowPointer >= memory().size()) {
+                        break;
+                    }
+                    const auto row = memory().at(rowPointer);
+
+                    for (int x = 0; x < 8; ++x) {
+                        if (positionX + x >= screen().width || positionY + y >= screen().height) {
+                            continue;
+                        }
+                        const bool valueToWrite = ((row << x) & 0b1000'0000) != 0;
+                        const auto& pixel = screen2D[positionX + x, positionY + y];
+                        const auto previousPixel = pixel;
+                        screen2D[positionX + x, positionY + y] ^= valueToWrite;
+                        hasUnsetPixels |= previousPixel && !pixel;
+                    }
+
+                    registers().vx(VxRegister::VF) = hasUnsetPixels ? 1 : 0;
+                }
+                break;
+            }
             case InstructionCategory::AbsoluteJump: {
                 const auto address = getAddress(instruction);
                 registers().programCounter() = address;
