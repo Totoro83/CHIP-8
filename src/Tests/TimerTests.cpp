@@ -21,10 +21,11 @@ TEST_CASE("0xF*15 instructions set the delay timer") {
     interpreter.vxRegister(reg) = value;
 
     // Act
-    interpreter.execute(instruction);
+    auto additionalEffect = interpreter.execute(instruction);
 
     // Assert
     CHECK(interpreter.timer(Timer::Delay) == expected);
+    CHECK(additionalEffect == AdditionalInstructionEffect::None);
 }
 
 TEST_CASE("Advancing time advances also the timers") {

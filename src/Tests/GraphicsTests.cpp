@@ -2,6 +2,7 @@
 #include "catch2/generators/catch_generators.hpp"
 #include "catch2/matchers/catch_matchers_range_equals.hpp"
 #include <algorithm>
+#include <filesystem>
 #include <ranges>
 
 import Interpreter;
@@ -49,10 +50,11 @@ TEST_CASE("0x00E0 instruction cleans up the screen") {
     screen2D[1, 7] = true;
 
     // Act
-    interpreter.execute(0x00E0);
+    auto additionalEffect = interpreter.execute(0x00E0);
 
     // Assert
     REQUIRE(std::ranges::none_of(screen, std::identity()));
+    REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
 }
 
 TEST_CASE("0xD*** instructions draw a sprite") {
@@ -95,7 +97,7 @@ TEST_CASE("0xD*** instructions draw a sprite") {
     std::ranges::copy(sprite, memory.begin());
 
     // Act
-    interpreter.execute(instruction);
+    auto additionalEffect = interpreter.execute(instruction);
 
     // Assert
     for (int x = 0; x < screen.width; ++x) {
@@ -104,6 +106,7 @@ TEST_CASE("0xD*** instructions draw a sprite") {
             CHECK(screen2D[x, y] == isPixelOn(x, y));
         }
     }
+    REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
 }
 
 TEST_CASE("Reading a sprite outside the memory does not crash or throw") {

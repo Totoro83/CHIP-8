@@ -30,12 +30,13 @@ TEST_CASE("0xF*18 instructions play sound") {
     CAPTURE(registerIndex, value);
 
     // Act
-    interpreter.execute(instruction);
+    auto additionalEffect = interpreter.execute(instruction);
 
     // Assert
     CHECK(interpreter.isPlayingSound() == true);
     CHECK(interpreter.timer(Timer::Sound) == sixtiethsOfSecond { value });
     CHECK(interpreter.timer(Timer::Delay) == Interpreter::Duration::zero());
+    CHECK(additionalEffect == AdditionalInstructionEffect::None);
 }
 
 TEST_CASE("The audio stops when the audio timer reaches 0 but not before") {

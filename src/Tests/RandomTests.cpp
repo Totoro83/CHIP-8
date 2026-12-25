@@ -29,12 +29,19 @@ TEST_CASE("0xC*** instructions generate random numbers") {
     Interpreter interpreter { createInterpreter(generatorFunction) };
 
     // Act
+    std::vector<AdditionalInstructionEffect> additionalEffects;
     for (size_t i = 0; i < randomNumbers.size(); ++i) {
-        interpreter.execute(0xC000 | registerIndex << 8 | mask);
+        auto additionalEffect = interpreter.execute(0xC000 | registerIndex << 8 | mask);
         returnedRandomNumbers.push_back(interpreter.vxRegister(reg));
+        additionalEffects.push_back(additionalEffect);
     }
 
     // Assert
+    auto noAdditionalEffect = [](auto effect) {
+        return effect == AdditionalInstructionEffect::None;
+    };
+
     auto expectedValues = randomNumbers | std::views::transform([&](auto val) { return val & mask; });
     CHECK_THAT(returnedRandomNumbers, Catch::Matchers::RangeEquals(expectedValues));
+    CHECK(std::ranges::all_of(additionalEffects, noAdditionalEffect));
 }
