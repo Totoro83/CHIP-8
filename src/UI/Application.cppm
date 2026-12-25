@@ -5,6 +5,7 @@ export module UI:Application;
 import :Window;
 
 namespace ui {
+    /** @brief Manages a SDL3 application, and application flow. */
     export class Application final {
         public:
             Application() {
@@ -17,6 +18,11 @@ namespace ui {
             Application(Application&&) = default;
             Application& operator=(Application&&) = default;
 
+            /**
+             * @brief Processes pending events and waits before the next frame.
+             *
+             * @return true if the application is meant to continue its execution
+             */
             bool waitForNextFrame() {
                 SDL_Event event;
                 while (SDL_PollEvent(&event)) {
@@ -27,6 +33,7 @@ namespace ui {
                 return true;
             }
 
+            /** @brief Creates a resizable window. */
             Window createWindow(const std::string_view title, const size_t width, const size_t height) {
                 return Window { title, width, height };
             }

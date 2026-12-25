@@ -5,6 +5,7 @@
 export module UI:Window;
 
 namespace ui {
+    /** @brief Represents a SDL3 window. */
     export class Window final {
         public:
             Window(const std::string_view title, const size_t width, const size_t height) :
