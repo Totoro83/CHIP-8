@@ -52,7 +52,7 @@ TEST_CASE("0xF*29 instructions load the address of a digit sprite") {
     // Assert
     auto memory = getMemoryRange(interpreter, interpreter.iRegister(), expectedSequence.size());
     CHECK_THAT(memory, Catch::Matchers::RangeEquals(expectedSequence));
-    REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
+    CHECK(additionalEffect == AdditionalInstructionEffect::None);
 }
 
 TEST_CASE("0xF*33 instructions store the hexadecimal digits of a register in memory") {
@@ -75,7 +75,7 @@ TEST_CASE("0xF*33 instructions store the hexadecimal digits of a register in mem
     const std::vector expectedSequence = { (value / 100), (value / 10 % 10), (value % 10) };
     auto memory = getMemoryRange(interpreter, interpreter.iRegister(), expectedSequence.size());
     CHECK_THAT(memory, Catch::Matchers::RangeEquals(expectedSequence));
-    REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
+    CHECK(additionalEffect == AdditionalInstructionEffect::None);
 }
 
 TEST_CASE("0xF*33 instructions run even if not enough memory is available") {
@@ -88,5 +88,5 @@ TEST_CASE("0xF*33 instructions run even if not enough memory is available") {
     constexpr uint16_t instruction = 0xF033 | 0x0F << 8;
 
     // Act + Assert
-    REQUIRE_NOTHROW(interpreter.execute(instruction));
+    CHECK_NOTHROW(interpreter.execute(instruction));
 }

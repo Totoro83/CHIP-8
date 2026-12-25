@@ -108,10 +108,10 @@ TEST_CASE("Arithmetic instruction tests") {
         const uint8_t expectedValue = value1 + value2;
         const uint8_t expectedCarry = value1 + value2 > 0xFF ? 1 : 0;
         if (register1 != VxRegister::VF) {
-            REQUIRE(interpreter.vxRegister(register1) == expectedValue);
+            CHECK(interpreter.vxRegister(register1) == expectedValue);
         }
-        REQUIRE(interpreter.vxRegister(VxRegister::VF) == expectedCarry);
-        REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
+        CHECK(interpreter.vxRegister(VxRegister::VF) == expectedCarry);
+        CHECK(additionalEffect == AdditionalInstructionEffect::None);
     }
 
     SECTION("0x8**5 instructions calculate the difference between two registers with borrow") {
@@ -125,10 +125,10 @@ TEST_CASE("Arithmetic instruction tests") {
         const uint8_t expectedValue = value1 - value2;
         const uint8_t expectedBorrow = value1 < value2 ? 1 : 0;
         if (register1 != VxRegister::VF) {
-            REQUIRE(interpreter.vxRegister(register1) == expectedValue);
+            CHECK(interpreter.vxRegister(register1) == expectedValue);
         }
-        REQUIRE(interpreter.vxRegister(VxRegister::VF) == expectedBorrow);
-        REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
+        CHECK(interpreter.vxRegister(VxRegister::VF) == expectedBorrow);
+        CHECK(additionalEffect == AdditionalInstructionEffect::None);
     }
 
     SECTION("0x8**6 instructions right-shifts one register value while saving the discarded bit") {
@@ -142,11 +142,11 @@ TEST_CASE("Arithmetic instruction tests") {
         const uint8_t expectedValue = value2 >> 1;
         const uint8_t discardedBit = value2 & 0x01;
         if (register1 != VxRegister::VF) {
-            REQUIRE(interpreter.vxRegister(register1) == expectedValue);
+            CHECK(interpreter.vxRegister(register1) == expectedValue);
         }
-        REQUIRE(interpreter.vxRegister(register2) == value2);
-        REQUIRE(interpreter.vxRegister(VxRegister::VF) == discardedBit);
-        REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
+        CHECK(interpreter.vxRegister(register2) == value2);
+        CHECK(interpreter.vxRegister(VxRegister::VF) == discardedBit);
+        CHECK(additionalEffect == AdditionalInstructionEffect::None);
     }
 
     SECTION("0x8**7 instructions calculate the difference between two registers inverting the registers") {
@@ -160,10 +160,10 @@ TEST_CASE("Arithmetic instruction tests") {
         const uint8_t expectedValue = value2 - value1;
         const uint8_t expectedBorrow = value2 < value1 ? 1 : 0;
         if (register1 != VxRegister::VF) {
-            REQUIRE(interpreter.vxRegister(register1) == expectedValue);
+            CHECK(interpreter.vxRegister(register1) == expectedValue);
         }
-        REQUIRE(interpreter.vxRegister(VxRegister::VF) == expectedBorrow);
-        REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
+        CHECK(interpreter.vxRegister(VxRegister::VF) == expectedBorrow);
+        CHECK(additionalEffect == AdditionalInstructionEffect::None);
     }
 
     SECTION("0x8**E instructions left-shifts one register value while saving the discarded bit") {
@@ -177,10 +177,10 @@ TEST_CASE("Arithmetic instruction tests") {
         const uint8_t expectedValue = value2 << 1;
         const uint8_t discardedBit = value2 & 0x80 ? 1 : 0;
         if (register1 != VxRegister::VF) {
-            REQUIRE(interpreter.vxRegister(register1) == expectedValue);
+            CHECK(interpreter.vxRegister(register1) == expectedValue);
         }
-        REQUIRE(interpreter.vxRegister(register2) == value2);
-        REQUIRE(interpreter.vxRegister(VxRegister::VF) == discardedBit);
-        REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
+        CHECK(interpreter.vxRegister(register2) == value2);
+        CHECK(interpreter.vxRegister(VxRegister::VF) == discardedBit);
+        CHECK(additionalEffect == AdditionalInstructionEffect::None);
     }
 }

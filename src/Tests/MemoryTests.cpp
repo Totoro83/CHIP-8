@@ -24,8 +24,8 @@ TEST_CASE("It is possible to store data in the main memory") {
     interpreter.memoryCell(address2) = value2;
 
     // Assert
-    REQUIRE(interpreter.memoryCell(address1) == value1);
-    REQUIRE(interpreter.memoryCell(address2) == value2);
+    CHECK(interpreter.memoryCell(address1) == value1);
+    CHECK(interpreter.memoryCell(address2) == value2);
 }
 
 TEST_CASE("If a not existing memory location is accessed, an exception is thrown") {
@@ -35,7 +35,7 @@ TEST_CASE("If a not existing memory location is accessed, an exception is thrown
     Interpreter interpreter { createInterpreter() };
 
     // Act + Assert
-    REQUIRE_THROWS_AS(interpreter.memoryCell(address), std::out_of_range);
+    CHECK_THROWS_AS(interpreter.memoryCell(address), std::out_of_range);
 }
 
 TEST_CASE("It is possible to load a rom using ranges") {
@@ -57,5 +57,5 @@ TEST_CASE("It is possible to load a rom using ranges") {
 
     // Assert
     CHECK_THAT(data, Catch::Matchers::RangeEquals(interpreter.getDataRange() | std::views::take(data.size())));
-    REQUIRE(interpreter.memoryCell(0x200) == startingValue);
+    CHECK(interpreter.memoryCell(0x200) == startingValue);
 }

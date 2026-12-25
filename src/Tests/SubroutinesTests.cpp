@@ -13,7 +13,7 @@ TEST_CASE("Initially the stack is empty") {
     Interpreter interpreter { createInterpreter() };
 
     // Assert
-    REQUIRE(interpreter.stack().empty());
+    CHECK(interpreter.stack().empty());
 }
 
 TEST_CASE("0x2*** instructions start a coroutine") {
@@ -30,10 +30,10 @@ TEST_CASE("0x2*** instructions start a coroutine") {
     auto additionalEffect = interpreter.execute(instruction);
 
     // Assert
-    REQUIRE(interpreter.programCounter() == targetAddress);
-    REQUIRE(additionalEffect == AdditionalInstructionEffect::DontIncrementProgramCounter);
-    REQUIRE(interpreter.stack().size() == 1);
-    REQUIRE(interpreter.stack().top() == startingAddress);
+    CHECK(interpreter.programCounter() == targetAddress);
+    CHECK(additionalEffect == AdditionalInstructionEffect::DontIncrementProgramCounter);
+    CHECK(interpreter.stack().size() == 1);
+    CHECK(interpreter.stack().top() == startingAddress);
 }
 
 TEST_CASE("0x00EE instruction stops a coroutine") {
@@ -50,9 +50,9 @@ TEST_CASE("0x00EE instruction stops a coroutine") {
     auto additionalEffect = interpreter.execute(0x00EE);
 
     // Assert
-    REQUIRE(interpreter.programCounter() == startingAddress + 2);
-    REQUIRE(additionalEffect == AdditionalInstructionEffect::DontIncrementProgramCounter);
-    REQUIRE(interpreter.stack().size() == 0);
+    CHECK(interpreter.programCounter() == startingAddress + 2);
+    CHECK(additionalEffect == AdditionalInstructionEffect::DontIncrementProgramCounter);
+    CHECK(interpreter.stack().size() == 0);
 }
 
 TEST_CASE("Executing 0x00EE instructions with empty stack ignores the instruction") {
@@ -63,7 +63,7 @@ TEST_CASE("Executing 0x00EE instructions with empty stack ignores the instructio
     auto additionalEffect = interpreter.execute(0x00EE);
 
     // Assert
-    REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
+    CHECK(additionalEffect == AdditionalInstructionEffect::None);
 }
 
 TEST_CASE("Subroutines can be nested") {
@@ -78,6 +78,6 @@ TEST_CASE("Subroutines can be nested") {
     interpreter.execute(0x00EE); // Return from the subroutine
 
     // Assert
-    REQUIRE(interpreter.programCounter() == 0x302);
-    REQUIRE(interpreter.stack().size() == 1);
+    CHECK(interpreter.programCounter() == 0x302);
+    CHECK(interpreter.stack().size() == 1);
 }

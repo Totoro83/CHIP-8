@@ -53,8 +53,8 @@ TEST_CASE("0x00E0 instruction cleans up the screen") {
     auto additionalEffect = interpreter.execute(0x00E0);
 
     // Assert
-    REQUIRE(std::ranges::none_of(screen, std::identity()));
-    REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
+    CHECK(std::ranges::none_of(screen, std::identity()));
+    CHECK(additionalEffect == AdditionalInstructionEffect::None);
 }
 
 TEST_CASE("0xD*** instructions draw a sprite") {
@@ -106,7 +106,7 @@ TEST_CASE("0xD*** instructions draw a sprite") {
             CHECK(screen2D[x, y] == isPixelOn(x, y));
         }
     }
-    REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
+    CHECK(additionalEffect == AdditionalInstructionEffect::None);
 }
 
 TEST_CASE("Reading a sprite outside the memory does not crash or throw") {
@@ -115,7 +115,7 @@ TEST_CASE("Reading a sprite outside the memory does not crash or throw") {
     interpreter.iRegister() = 0xFFF;
 
     // Act + Assert
-    REQUIRE_NOTHROW(interpreter.execute(0xD00F));
+    CHECK_NOTHROW(interpreter.execute(0xD00F));
 }
 
 TEST_CASE("Drawing a sprite XOR current pixels") {

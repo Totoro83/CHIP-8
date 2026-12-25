@@ -20,8 +20,8 @@ TEST_CASE("0x1*** instructions jump to address") {
     auto additionalEffect = interpreter.execute(instruction);
 
     // Assert
-    REQUIRE(interpreter.programCounter() == targetAddress);
-    REQUIRE(additionalEffect == AdditionalInstructionEffect::DontIncrementProgramCounter);
+    CHECK(interpreter.programCounter() == targetAddress);
+    CHECK(additionalEffect == AdditionalInstructionEffect::DontIncrementProgramCounter);
 }
 
 TEST_CASE("0xB*** instructions jump to address + V0") {
@@ -41,8 +41,8 @@ TEST_CASE("0xB*** instructions jump to address + V0") {
 
     // Assert
     const uint16_t expectedAddress = targetAddress + offset;
-    REQUIRE(interpreter.programCounter() == expectedAddress);
-    REQUIRE(additionalEffect == AdditionalInstructionEffect::DontIncrementProgramCounter);
+    CHECK(interpreter.programCounter() == expectedAddress);
+    CHECK(additionalEffect == AdditionalInstructionEffect::DontIncrementProgramCounter);
 }
 
 TEST_CASE("0xB*** instructions don't jump to out of bound memory") {
@@ -56,7 +56,7 @@ TEST_CASE("0xB*** instructions don't jump to out of bound memory") {
     interpreter.execute(instruction);
 
     // Assert
-    REQUIRE(interpreter.programCounter() <= 0xFFF);
+    CHECK(interpreter.programCounter() <= 0xFFF);
 }
 
 TEST_CASE("Fetching and executing jump instructions don't increment the program counter") {
@@ -73,5 +73,5 @@ TEST_CASE("Fetching and executing jump instructions don't increment the program 
     interpreter.fetchAndExecute();
 
     // Assert
-    REQUIRE(interpreter.programCounter() == 0x300);
+    CHECK(interpreter.programCounter() == 0x300);
 }

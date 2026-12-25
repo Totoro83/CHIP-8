@@ -23,8 +23,8 @@ TEST_CASE("0xA*** instructions load an address in the I register") {
     auto additionalEffect = interpreter.execute(instruction);
 
     // Assert
-    REQUIRE(interpreter.iRegister() == address);
-    REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
+    CHECK(interpreter.iRegister() == address);
+    CHECK(additionalEffect == AdditionalInstructionEffect::None);
 }
 
 TEST_CASE("0xF*1E instructions increment the I register by the amount of a Vx register") {
@@ -45,8 +45,8 @@ TEST_CASE("0xF*1E instructions increment the I register by the amount of a Vx re
 
     // Assert
     const uint16_t expectedAddress = initialAddress + increment;
-    REQUIRE(interpreter.iRegister() == expectedAddress);
-    REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
+    CHECK(interpreter.iRegister() == expectedAddress);
+    CHECK(additionalEffect == AdditionalInstructionEffect::None);
 }
 
 TEST_CASE("Memory read and write instruction tests") {
@@ -77,8 +77,8 @@ TEST_CASE("Memory read and write instruction tests") {
         // Assert
         auto memory = getMemoryRange(interpreter, initialAddress, elementCount);
         CHECK_THAT(memory, Catch::Matchers::RangeEquals(expectedSequence));
-        REQUIRE(interpreter.iRegister() == initialAddress + elementCount);
-        REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
+        CHECK(interpreter.iRegister() == initialAddress + elementCount);
+        CHECK(additionalEffect == AdditionalInstructionEffect::None);
     }
 
     SECTION("0xF*65 instructions store pointed memory to Vx registers") {
@@ -94,8 +94,8 @@ TEST_CASE("Memory read and write instruction tests") {
 
         auto registers = getRegisterRange(interpreter, 0, elementCount);
         CHECK_THAT(registers, Catch::Matchers::RangeEquals(expectedSequence));
-        REQUIRE(interpreter.iRegister() == initialAddress + elementCount);
-        REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
+        CHECK(interpreter.iRegister() == initialAddress + elementCount);
+        CHECK(additionalEffect == AdditionalInstructionEffect::None);
     }
 }
 
@@ -108,7 +108,7 @@ TEST_CASE("Memory read and write out of bound tests") {
         constexpr uint16_t instruction = 0xF055 | 0x0F << 8;
 
         // Act + Assert
-        REQUIRE_NOTHROW(interpreter.execute(instruction));
+        CHECK_NOTHROW(interpreter.execute(instruction));
     }
 
     SECTION("0xF*65 instructions run even if not enough memory is available") {
@@ -116,6 +116,6 @@ TEST_CASE("Memory read and write out of bound tests") {
         constexpr uint16_t instruction = 0xF065 | 0x0F << 8;
 
         // Act + Assert
-        REQUIRE_NOTHROW(interpreter.execute(instruction));
+        CHECK_NOTHROW(interpreter.execute(instruction));
     }
 }

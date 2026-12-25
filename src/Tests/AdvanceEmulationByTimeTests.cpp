@@ -24,7 +24,7 @@ TEST_CASE("Advancing time tests") {
         interpreter.simulateFor(instructionDuration * instructionsToExecute);
 
         // Assert
-        REQUIRE(interpreter.vxRegister(VxRegister::V0) == instructionsToExecute);
+        CHECK(interpreter.vxRegister(VxRegister::V0) == instructionsToExecute);
     }
 
     SECTION("Advancing emulation time by less than an instruction does not execute that instruction") {
@@ -33,7 +33,7 @@ TEST_CASE("Advancing time tests") {
         interpreter.simulateFor(halfInstructionDuration);
 
         // Assert
-        REQUIRE(interpreter.vxRegister(VxRegister::V0) == 0x01);
+        CHECK(interpreter.vxRegister(VxRegister::V0) == 0x01);
     }
 
     SECTION("Advancing emulation time multiple times keep non-consumed time into account") {
@@ -42,6 +42,6 @@ TEST_CASE("Advancing time tests") {
         interpreter.simulateFor(halfInstructionDuration);
 
         // Assert
-        REQUIRE(interpreter.vxRegister(VxRegister::V0) == 0x02);
+        CHECK(interpreter.vxRegister(VxRegister::V0) == 0x02);
     }
 }

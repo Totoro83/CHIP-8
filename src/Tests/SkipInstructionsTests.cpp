@@ -27,7 +27,7 @@ TEST_CASE("Skip instructions comparing to constants tests") {
         auto additionalEffect = interpreter.execute(instruction);
 
         // Assert
-        REQUIRE(additionalEffect == expectedAdditionalEffect);
+        CHECK(additionalEffect == expectedAdditionalEffect);
     }
 
     SECTION("0x4*** instructions skip if Vx is different from the specified value") {
@@ -41,7 +41,7 @@ TEST_CASE("Skip instructions comparing to constants tests") {
         auto additionalEffect = interpreter.execute(instruction);
 
         // Assert
-        REQUIRE(additionalEffect == expectedAdditionalEffect);
+        CHECK(additionalEffect == expectedAdditionalEffect);
     }
 }
 
@@ -67,7 +67,7 @@ TEST_CASE("0x5*** instructions skip if two registers are equal") {
     auto additionalEffect = interpreter.execute(instruction);
 
     // Assert
-    REQUIRE(additionalEffect == expectedAdditionalEffect);
+    CHECK(additionalEffect == expectedAdditionalEffect);
 }
 
 TEST_CASE("Skipping Instructions advance the program cointer by 4 when matching") {
@@ -86,5 +86,5 @@ TEST_CASE("Skipping Instructions advance the program cointer by 4 when matching"
     interpreter.fetchAndExecute();
 
     // Assert
-    REQUIRE(interpreter.programCounter() == MemoryMap::RomStart + expectedPCOffset);
+    CHECK(interpreter.programCounter() == MemoryMap::RomStart + expectedPCOffset);
 }

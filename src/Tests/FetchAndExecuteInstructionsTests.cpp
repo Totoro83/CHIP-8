@@ -14,8 +14,8 @@ TEST_CASE("The first executed instruction is the first instruction in a rom") {
     Interpreter interpreter { createInterpreter() };
 
     // Assert
-    REQUIRE(interpreter.programCounter() == MemoryMap::RomStart);
-    REQUIRE(MemoryMap::RomStart == 0x200);
+    CHECK(interpreter.programCounter() == MemoryMap::RomStart);
+    CHECK(MemoryMap::RomStart == 0x200);
 }
 
 TEST_CASE("Instructions are correctly fetched and executed") {
@@ -39,8 +39,8 @@ TEST_CASE("Instructions are correctly fetched and executed") {
 
     // Assert
     const uint8_t expectedValue = instructionType == 0x60 ? target : target + 0x10;
-    REQUIRE(interpreter.vxRegister(reg) == expectedValue);
-    REQUIRE(interpreter.programCounter() == address + 2);
+    CHECK(interpreter.vxRegister(reg) == expectedValue);
+    CHECK(interpreter.programCounter() == address + 2);
 }
 
 TEST_CASE("Fetch and execute keeps the program counter in bounds") {
@@ -58,5 +58,5 @@ TEST_CASE("Fetch and execute keeps the program counter in bounds") {
     interpreter.fetchAndExecute();
 
     // Assert
-    REQUIRE(interpreter.programCounter() <= 0xFFF);
+    CHECK(interpreter.programCounter() <= 0xFFF);
 }

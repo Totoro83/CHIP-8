@@ -32,7 +32,7 @@ TEST_CASE("Setting an invalid key throws") {
     Interpreter interpreter { createInterpreter() };
 
     // Act + Assert
-    REQUIRE_THROWS_AS(interpreter.setKey(key, true), std::out_of_range);
+    CHECK_THROWS_AS(interpreter.setKey(key, true), std::out_of_range);
 }
 
 TEST_CASE("Reading an invalid key throws") {
@@ -43,7 +43,7 @@ TEST_CASE("Reading an invalid key throws") {
     const Interpreter interpreter { createInterpreter() };
 
     // Act + Assert
-    REQUIRE_THROWS_AS(interpreter.isKeySet(key), std::out_of_range);
+    CHECK_THROWS_AS(interpreter.isKeySet(key), std::out_of_range);
 }
 
 TEST_CASE("Set keys can be deselected") {
@@ -56,7 +56,7 @@ TEST_CASE("Set keys can be deselected") {
     interpreter.setKey(key, false);
 
     // Assert
-    REQUIRE_FALSE(interpreter.isKeySet(key));
+    CHECK_FALSE(interpreter.isKeySet(key));
 }
 
 TEST_CASE("Key instructions tests") {

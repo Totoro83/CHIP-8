@@ -28,8 +28,8 @@ TEST_CASE("Constant instruction tests") {
         auto additionalEffect = interpreter.execute(instruction);
 
         // Assert
-        REQUIRE(interpreter.vxRegister(reg) == value);
-        REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
+        CHECK(interpreter.vxRegister(reg) == value);
+        CHECK(additionalEffect == AdditionalInstructionEffect::None);
     }
 
     SECTION("0x7*** instructions add the value chosen to the register") {
@@ -43,7 +43,7 @@ TEST_CASE("Constant instruction tests") {
         auto additionalEffect = interpreter.execute(instruction);
 
         // Assert
-        REQUIRE(interpreter.vxRegister(reg) == expectedValue);
-        REQUIRE(additionalEffect == AdditionalInstructionEffect::None);
+        CHECK(interpreter.vxRegister(reg) == expectedValue);
+        CHECK(additionalEffect == AdditionalInstructionEffect::None);
     }
 }
