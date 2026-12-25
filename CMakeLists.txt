@@ -3,6 +3,16 @@ project(CHIP-8 CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 
+find_package(SDL3 CONFIG QUIET)
+if (NOT SDL3_FOUND)
+    include(FetchContent)
+    FetchContent_Declare(SDL3
+            GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
+            GIT_TAG release-3.4.22
+            GIT_SHALLOW TRUE)
+    FetchContent_MakeAvailable(SDL3)
+endif ()
+
 # Warnings are errors
 add_compile_options(
         $<$<CXX_COMPILER_ID:MSVC>:/WX>
@@ -50,11 +60,19 @@ file(GLOB_RECURSE UI_MODULES CONFIGURE_DEPENDS
 target_sources(UI PUBLIC FILE_SET CXX_MODULES FILES ${UI_MODULES})
 
 target_include_directories(UI PUBLIC src/UI)
-target_link_libraries(UI PUBLIC Interpreter)
+target_link_libraries(UI PUBLIC Interpreter PRIVATE SDL3::SDL3)
 
 # Executable
 add_executable(CHIP-8 src/main.cpp)
 target_link_libraries(CHIP-8 PRIVATE UI Interpreter)
+
+if (WIN32 AND TARGET SDL3::SDL3-shared)
+    add_custom_command(TARGET CHIP-8 POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_RUNTIME_DLLS:CHIP-8>
+            $<TARGET_FILE_DIR:CHIP-8>
+            COMMAND_EXPAND_LISTS)
+endif ()
 
 # Tests
 include(CTest)
