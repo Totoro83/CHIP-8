@@ -34,9 +34,9 @@ namespace ui {
             /** @brief The fixed two-dimensional pixel extents. */
             using extents_type = std::extents<size_type, Width, Height>;
             /** @brief A mutable two-dimensional view of the pixels. */
-            using view_type = std::mdspan<value_type, extents_type>;
+            using view_type = std::mdspan<value_type, extents_type, std::layout_left>;
             /** @brief A read-only two-dimensional view of the pixels. */
-            using const_view_type = std::mdspan<const value_type, extents_type>;
+            using const_view_type = std::mdspan<const value_type, extents_type, std::layout_left>;
 
             /** @brief The width of the framebuffer in pixels. */
             static constexpr size_type width = extents_type::static_extent(0);
