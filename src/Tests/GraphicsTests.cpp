@@ -16,9 +16,9 @@ TEST_CASE("The screen is initially cleaned up") {
     const auto screen = interpreter.getScreenData();
 
     // Assert
-    for (int x = 0; x < 0x3F; ++x) {
-        for (int y = 0; y < 0x1F; ++y) {
-            REQUIRE(screen.at(x * 0x1F + y) == false);
+    for (int x = 0; x < 0x40; ++x) {
+        for (int y = 0; y < 0x20; ++y) {
+            REQUIRE(screen.at(x * 0x20 + y) == false);
         }
     }
 }
@@ -33,10 +33,10 @@ TEST_CASE("The screen can be accessed in two dimensions") {
     screen2D[3, 5] = true;
 
     // Assert
-    REQUIRE(screen.width == 0x3F);
-    REQUIRE(screen.height == 0x1F);
-    REQUIRE(screen.at(3 * 0x1F + 5));
-    REQUIRE_FALSE(screen.at(0));
+    CHECK(screen.width == 0x40);
+    CHECK(screen.height == 0x20);
+    CHECK(screen.at(3 * 0x20 + 5));
+    CHECK_FALSE(screen.at(0));
 }
 
 TEST_CASE("0x00E0 instruction cleans up the screen") {
@@ -67,8 +67,8 @@ TEST_CASE("0xD*** instructions draw a sprite") {
                  vector { 0x80, 0x01, 0x00, 0x00, 0x40, 0x02, 0x20, 0x04, 0x10, 0x08, 0x11, 0x22, 0x44, 0x88, 0xFF })
     };
 
-    const uint8_t positionX = GENERATE(0x00, 0x3F - 4);
-    const uint8_t positionY = GENERATE(0x00, 0x1F - 4);
+    const uint8_t positionX = GENERATE(0x00, 0x40 - 4);
+    const uint8_t positionY = GENERATE(0x00, 0x20 - 4);
     const auto register1Index = GENERATE(0x0, 0xF);
     const auto register2Index = GENERATE(0x2, 0xE);
     const auto startingAddress = GENERATE(0x300, 0xF00);

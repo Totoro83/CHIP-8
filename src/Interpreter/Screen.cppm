@@ -4,9 +4,12 @@
 export module Interpreter:Screen;
 
 namespace chip8 {
-    export class Screen final : std::array<bool, 0x3F * 0x1F> {
+    inline constexpr auto screen_width = 0x40;
+    inline constexpr auto screen_height = 0x20;
+
+    export class Screen final : std::array<bool, screen_width * screen_height> {
         /** @brief The base array type storing the screen pixels. */
-        using base = std::array<bool, 0x3F * 0x1F>;
+        using base = std::array<bool, screen_width * screen_height>;
 
         public:
             /** @brief The type of values stored for screen pixels. */
@@ -23,7 +26,7 @@ namespace chip8 {
             using const_iterator = const_iterator;
 
             /** @brief The extents describing the screen's width and height. */
-            using extents_type = std::extents<size_type, 0x3F, 0x1F>;
+            using extents_type = std::extents<size_type, screen_width, screen_height>;
             /** @brief The width of the screen in pixels. */
             static constexpr size_type width = extents_type::static_extent(0);
             /** @brief The height of the screen in pixels. */
