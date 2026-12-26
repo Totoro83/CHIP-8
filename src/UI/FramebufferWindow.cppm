@@ -34,6 +34,7 @@ namespace ui {
                 },
                 m_renderer { SDL_CreateRenderer(m_window.get(), nullptr), &SDL_DestroyRenderer },
                 m_framebuffer { *m_renderer } {
+                SDL_SetRenderVSync(m_renderer.get(), 1);
                 SDL_SetRenderDrawColor(m_renderer.get(), background.r, background.g, background.b, 0xFF);
                 SDL_SetRenderLogicalPresentation(m_renderer.get(), FrameBufferWidth, FrameBufferHeight,
                                                  SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);

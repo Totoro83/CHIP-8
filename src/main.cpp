@@ -16,7 +16,7 @@ int main() {
             frameBuffer2D[x, y] = (x + y) % 2 == 0 ? Color::White : Color::Black;
         }
     }
-    while (app.waitForNextFrame()) {
+    while (app.processEvents()) {
         window.Update();
     }
 }

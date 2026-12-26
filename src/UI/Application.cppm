@@ -23,13 +23,12 @@ namespace ui {
              *
              * @return true if the application is meant to continue its execution
              */
-            bool waitForNextFrame() {
+            bool processEvents() {
                 SDL_Event event;
                 while (SDL_PollEvent(&event)) {
                     if (event.type == SDL_EVENT_QUIT)
                         return false;
                 }
-                SDL_Delay(16);
                 return true;
             }
 
