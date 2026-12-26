@@ -39,6 +39,19 @@ namespace ui {
                 return FramebufferWindow<FrameBufferWidth, FrameBufferHeight> { title, width, height };
             }
 
+            /**
+             * @brief Creates a framebuffer window.
+             *
+             * @param pixelMultiplier is the initial number of screen pixels for every side of a framebuffer pixel
+             */
+            template <size_t FrameBufferWidth, size_t FrameBufferHeight>
+            FramebufferWindow<FrameBufferWidth, FrameBufferHeight> createFramebufferWindow(const std::string_view title,
+                const size_t pixelMultiplier) {
+                return FramebufferWindow<FrameBufferWidth, FrameBufferHeight> {
+                    title, FrameBufferWidth * pixelMultiplier, FrameBufferHeight * pixelMultiplier
+                };
+            }
+
             ~Application() {
                 SDL_Quit();
             }
