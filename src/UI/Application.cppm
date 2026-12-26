@@ -2,7 +2,7 @@
 #include <string_view>
 #include <SDL3/SDL.h>
 export module UI:Application;
-import :Window;
+import :FramebufferWindow;
 
 namespace ui {
     /** @brief Manages a SDL3 application, and application flow. */
@@ -34,8 +34,10 @@ namespace ui {
             }
 
             /** @brief Creates a resizable window. */
-            Window createWindow(const std::string_view title, const size_t width, const size_t height) {
-                return Window { title, width, height };
+            template <size_t FrameBufferWidth, size_t FrameBufferHeight>
+            FramebufferWindow<FrameBufferWidth, FrameBufferHeight> createWindow(const std::string_view title,
+                const size_t width, const size_t height) {
+                return FramebufferWindow<FrameBufferWidth, FrameBufferHeight> { title, width, height };
             }
 
             ~Application() {

@@ -7,6 +7,16 @@ int main() {
 
     constexpr size_t initialPixelSize = 16;
     Application app;
-    auto window = app.createWindow("chip8", Screen::width * initialPixelSize, Screen::height * initialPixelSize);
-    while (app.waitForNextFrame()) { }
+    auto window = app.createWindow<Screen::width, Screen::height>("chip8", Screen::width * initialPixelSize,
+                                                                  Screen::height * initialPixelSize);
+    auto& frameBuffer = window.frameBuffer();
+    const auto frameBuffer2D = frameBuffer.view2D();
+    for (int x = 0; x < Screen::width; ++x) {
+        for (int y = 0; y < Screen::height; ++y) {
+            frameBuffer2D[x, y] = (x + y) % 2 == 0 ? Color::White : Color::Black;
+        }
+    }
+    while (app.waitForNextFrame()) {
+        window.Update();
+    }
 }

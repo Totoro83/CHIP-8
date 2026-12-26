@@ -1,3 +1,5 @@
 ﻿export module UI;
+export import :Color;
 export import :Application;
-export import :Window;
+export import :FramebufferWindow;
+export import :Framebuffer;
