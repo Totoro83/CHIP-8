@@ -14,7 +14,21 @@ namespace ui {
      */
     export template <size_t FrameBufferWidth, size_t FrameBufferHeight>
     class FramebufferWindow final {
+        friend class Application;
+
         public:
+            /** @brief Returns the reference to the window's framebuffer. */
+            decltype(auto) frameBuffer(this auto&& self) noexcept {
+                return (self.m_framebuffer);
+            }
+
+            /** @brief Updates the window with the current framebuffer content */
+            void Update() noexcept {
+                SDL_RenderClear(m_renderer.get());
+                m_framebuffer.Render();
+            }
+
+        private:
             /**
              * @brief Creates a window and its renderer for the given framebuffer size.
              * @param title Title displayed by the window.
@@ -40,18 +54,6 @@ namespace ui {
                                                  SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
             }
 
-            /** @brief Returns the reference to the window's framebuffer. */
-            decltype(auto) frameBuffer(this auto&& self) noexcept {
-                return (self.m_framebuffer);
-            }
-
-            /** @brief Updates the window with the current framebuffer content */
-            void Update() noexcept {
-                SDL_RenderClear(m_renderer.get());
-                m_framebuffer.Render();
-            }
-
-        private:
             std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)> m_window;
             std::unique_ptr<SDL_Renderer, decltype(&SDL_DestroyRenderer)> m_renderer;
             Framebuffer<FrameBufferWidth, FrameBufferHeight> m_framebuffer;

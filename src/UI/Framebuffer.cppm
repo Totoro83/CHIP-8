@@ -7,7 +7,7 @@ export module UI:Framebuffer;
 import :Color;
 
 namespace ui {
-    export template <size_t FrameBufferWidth, size_t FrameBufferHeight>
+    template <size_t FrameBufferWidth, size_t FrameBufferHeight>
     class FramebufferWindow;
 
     /** @brief Stores a fixed-size framebuffer. */

@@ -32,9 +32,9 @@ namespace ui {
                 return true;
             }
 
-            /** @brief Creates a resizable window. */
+            /** @brief Creates a framebuffer window. */
             template <size_t FrameBufferWidth, size_t FrameBufferHeight>
-            FramebufferWindow<FrameBufferWidth, FrameBufferHeight> createWindow(const std::string_view title,
+            FramebufferWindow<FrameBufferWidth, FrameBufferHeight> createFramebufferWindow(const std::string_view title,
                 const size_t width, const size_t height) {
                 return FramebufferWindow<FrameBufferWidth, FrameBufferHeight> { title, width, height };
             }
