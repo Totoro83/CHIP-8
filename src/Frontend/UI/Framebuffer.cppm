@@ -1,47 +1,48 @@
 ﻿module;
-#include <array>
+#include <algorithm>
 #include <mdspan>
 #include <memory>
+#include <stdexcept>
+#include <vector>
 #include <SDL3/SDL.h>
 export module UI:Framebuffer;
 import :Color;
+import :Size;
 
 namespace ui {
-    template <size_t FrameBufferWidth, size_t FrameBufferHeight>
     class FramebufferWindow;
 
-    /** @brief Stores a fixed-size framebuffer. */
-    export template <size_t Width, size_t Height>
-    class Framebuffer final : std::array<Color, Width * Height> {
-        friend class FramebufferWindow<Width, Height>;
+    /** @brief Stores a framebuffer with runtime dimensions. */
+    export class Framebuffer final : std::vector<Color> {
+        friend class FramebufferWindow;
 
-        using base = std::array<Color, Width * Height>;
+        using base = std::vector<Color>;
 
         public:
             /** @brief The pixel type stored in the framebuffer. */
-            using value_type = base::value_type;
+            using value_type = value_type;
             /** @brief The type used to represent indices and sizes. */
-            using size_type = base::size_type;
+            using size_type = size_type;
             /** @brief A mutable reference to a pixel. */
-            using reference = base::reference;
+            using reference = reference;
             /** @brief A read-only reference to a pixel. */
-            using const_reference = base::const_reference;
+            using const_reference = const_reference;
             /** @brief A mutable iterator over the pixels. */
-            using iterator = base::iterator;
+            using iterator = iterator;
             /** @brief A read-only iterator over the pixels. */
-            using const_iterator = base::const_iterator;
+            using const_iterator = const_iterator;
 
-            /** @brief The fixed two-dimensional pixel extents. */
-            using extents_type = std::extents<size_type, Width, Height>;
+            /** @brief The two-dimensional pixel extents. */
+            using extents_type = std::dextents<size_type, 2>;
             /** @brief A mutable two-dimensional view of the pixels. */
             using view_type = std::mdspan<value_type, extents_type, std::layout_left>;
             /** @brief A read-only two-dimensional view of the pixels. */
             using const_view_type = std::mdspan<const value_type, extents_type, std::layout_left>;
 
             /** @brief The width of the framebuffer in pixels. */
-            static constexpr size_type width = extents_type::static_extent(0);
+            const size_type m_width;
             /** @brief The height of the framebuffer in pixels. */
-            static constexpr size_type height = extents_type::static_extent(1);
+            const size_type m_height;
 
             /** @brief Provides bounds-checked access to a pixel. */
             using base::at;
@@ -59,34 +60,40 @@ namespace ui {
             using base::size;
             /** @brief Checks whether the framebuffer contains no pixels. */
             using base::empty;
+
             /** @brief Fills every pixel with the given value. */
-            using base::fill;
+            void fill(const value_type& value) {
+                std::fill(begin(), end(), value);
+            }
 
             /** @brief Returns a mutable two-dimensional view of the image pixels. */
             [[nodiscard]] view_type view2D() noexcept {
-                return view_type { base::data() };
+                return view_type { data(), m_width, m_height };
             }
 
             /** @brief Returns a read-only two-dimensional view of the image pixels. */
             [[nodiscard]] const_view_type view() const noexcept {
-                return const_view_type { base::data() };
+                return const_view_type { data(), m_width, m_height };
             }
 
             /** @brief Exchanges the pixel contents with another framebuffer. */
-            void swap(Framebuffer& other) noexcept {
+            void swap(Framebuffer& other) {
+                if (m_width != other.m_width || m_height != other.m_height)
+                    throw std::invalid_argument("Framebuffer dimensions must match");
                 base::swap(other);
             }
 
             /** @brief Exchanges the contents of two framebuffers. */
-            friend void swap(Framebuffer& lhs, Framebuffer& rhs) noexcept {
+            friend void swap(Framebuffer& lhs, Framebuffer& rhs) {
                 lhs.swap(rhs);
             }
 
         private:
-            explicit Framebuffer(SDL_Renderer& renderer) :
+            explicit Framebuffer(SDL_Renderer& renderer, Size size) :
+                base(size.width * size.height), m_width { size.width }, m_height { size.height },
                 m_texture {
                     SDL_CreateTexture(&renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING,
-                                      static_cast<int>(Width), static_cast<int>(Height)),
+                                      static_cast<int>(m_width), static_cast<int>(m_height)),
                     &SDL_DestroyTexture
                 }, m_renderer { renderer } {
                 SDL_SetTextureScaleMode(m_texture.get(), SDL_SCALEMODE_NEAREST);
@@ -94,8 +101,7 @@ namespace ui {
             }
 
             void Render() {
-                SDL_UpdateTexture(m_texture.get(), nullptr, reinterpret_cast<const uint8_t*>(base::data()),
-                                  Width * sizeof(Color));
+                SDL_UpdateTexture(m_texture.get(), nullptr, data(), static_cast<int>(m_width * sizeof(Color)));
                 SDL_RenderTexture(&m_renderer, m_texture.get(), nullptr, nullptr);
                 SDL_RenderPresent(&m_renderer);
             }

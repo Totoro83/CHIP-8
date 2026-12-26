@@ -3,6 +3,7 @@
 #include <SDL3/SDL.h>
 export module UI:Application;
 import :FramebufferWindow;
+import :Size;
 
 namespace ui {
     /** @brief Manages a SDL3 application, and application flow. */
@@ -32,24 +33,15 @@ namespace ui {
                 return true;
             }
 
-            /** @brief Creates a framebuffer window. */
-            template <size_t FrameBufferWidth, size_t FrameBufferHeight>
-            FramebufferWindow<FrameBufferWidth, FrameBufferHeight> createFramebufferWindow(const std::string_view title,
-                const size_t width, const size_t height) {
-                return FramebufferWindow<FrameBufferWidth, FrameBufferHeight> { title, width, height };
-            }
-
             /**
              * @brief Creates a framebuffer window.
              *
              * @param pixelMultiplier is the initial number of screen pixels for every side of a framebuffer pixel
              */
-            template <size_t FrameBufferWidth, size_t FrameBufferHeight>
-            FramebufferWindow<FrameBufferWidth, FrameBufferHeight> createFramebufferWindow(const std::string_view title,
-                const size_t pixelMultiplier) {
-                return FramebufferWindow<FrameBufferWidth, FrameBufferHeight> {
-                    title, FrameBufferWidth * pixelMultiplier, FrameBufferHeight * pixelMultiplier
-                };
+            FramebufferWindow createFramebufferWindow(const std::string_view title,
+                                                      const Size framebufferSize,
+                                                      const size_t pixelMultiplier = 16) {
+                return FramebufferWindow { title, framebufferSize, pixelMultiplier };
             }
 
             ~Application() {

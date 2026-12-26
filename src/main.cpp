@@ -1,21 +1,38 @@
+#include <cstdint>
+#include <fstream>
+#include <iostream>
+#include <ranges>
+#include <vector>
+
 import Interpreter;
 import UI;
+import InterpreterView;
 
-int main() {
-    using namespace chip8;
-    using namespace ui;
+int main(int argc, char *argv[]) {
+    if (argc < 2) {
+        std::cerr << "Error: the first argument must be the ROM to load.\n";
+        return EXIT_FAILURE;
+    }
 
-    constexpr size_t initialPixelSize = 16;
-    Application app;
-    auto window = app.createFramebufferWindow<Screen::width, Screen::height>("chip8", initialPixelSize);
-    auto& frameBuffer = window.frameBuffer();
-    const auto frameBuffer2D = frameBuffer.view2D();
-    for (int x = 0; x < Screen::width; ++x) {
-        for (int y = 0; y < Screen::height; ++y) {
-            frameBuffer2D[x, y] = (x + y) % 2 == 0 ? Color::White : Color::Black;
-        }
+    std::ifstream file { argv[1], std::ios::binary };
+    if (!file) {
+        std::cerr << "Cannot open file: " << argv[1] << '\n';
+        return EXIT_FAILURE;
     }
-    while (app.processEvents()) {
-        window.Update();
+
+    file >> std::noskipws;
+    auto contents = std::views::istream<uint8_t>(file) | std::ranges::to<std::vector<std::uint8_t>>();
+    if (!file.eof()) {
+        std::cerr << "Cannot read file: " << argv[1] << '\n';
+        return EXIT_FAILURE;
     }
+
+    try {
+        InterpreterView interpreterView { contents };
+        interpreterView.run();
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << '\n';
+        return EXIT_FAILURE;
+    }
+    return EXIT_SUCCESS;
 }

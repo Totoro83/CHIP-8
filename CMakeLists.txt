@@ -50,16 +50,16 @@ target_sources(Interpreter PUBLIC FILE_SET CXX_MODULES FILES ${INTERPRETER_MODUL
 
 target_include_directories(Interpreter PUBLIC src/Interpreter)
 
-# UI library
+# Frontend library
 file(GLOB_RECURSE UI_SOURCES CONFIGURE_DEPENDS
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/*.cpp")
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/Frontend/*.cpp")
 add_library(UI STATIC ${UI_SOURCES})
 
 file(GLOB_RECURSE UI_MODULES CONFIGURE_DEPENDS
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/*.cppm")
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/Frontend/*.cppm")
 target_sources(UI PUBLIC FILE_SET CXX_MODULES FILES ${UI_MODULES})
 
-target_include_directories(UI PUBLIC src/UI)
+target_include_directories(UI PUBLIC src/Frontend)
 target_link_libraries(UI PUBLIC Interpreter PRIVATE SDL3::SDL3)
 
 # Executable

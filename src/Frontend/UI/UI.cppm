@@ -3,3 +3,4 @@ export import :Color;
 export import :Application;
 export import :FramebufferWindow;
 export import :Framebuffer;
+export import :Size;

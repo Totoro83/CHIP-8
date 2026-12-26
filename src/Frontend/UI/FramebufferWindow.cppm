@@ -5,15 +5,13 @@
 export module UI:FramebufferWindow;
 import :Framebuffer;
 import :Color;
+import :Size;
 
 namespace ui {
     /**
      * @brief Represents an SDL3 window with a connected framebuffer.
-     * @tparam FrameBufferWidth Width of the framebuffer in pixels.
-     * @tparam FrameBufferHeight Height of the framebuffer in pixels.
      */
-    export template <size_t FrameBufferWidth, size_t FrameBufferHeight>
-    class FramebufferWindow final {
+    export class FramebufferWindow final {
         friend class Application;
 
         public:
@@ -31,31 +29,34 @@ namespace ui {
         private:
             /**
              * @brief Creates a window and its renderer for the given framebuffer size.
-             * @param title Title displayed by the window.
              *
-             * @param width Initial width of the window.
-             * @param height Initial height of the window.
+             * @param title Title displayed by the window.
              * @param background Color used to clear the window
+             * @param pixelMultiplier is the initial number of screen pixels for every side of a framebuffer pixel
              *
              * @note The window width and height does not necessarily correspond to the framebuffer size.
              */
-            explicit FramebufferWindow(const std::string_view title, const size_t width = FrameBufferWidth,
-                                       const size_t height = FrameBufferHeight, const Color background = Color::Black) :
+            explicit FramebufferWindow(const std::string_view title,
+                                       const Size framebufferSize,
+                                       const size_t pixelMultiplier = 16,
+                                       const Color background = Color::Black) :
                 m_window {
-                    SDL_CreateWindow(title.data(), static_cast<int>(width), static_cast<int>(height),
+                    SDL_CreateWindow(title.data(), static_cast<int>(framebufferSize.width * pixelMultiplier),
+                                     static_cast<int>(framebufferSize.height * pixelMultiplier),
                                      SDL_WINDOW_RESIZABLE),
                     &SDL_DestroyWindow
                 },
                 m_renderer { SDL_CreateRenderer(m_window.get(), nullptr), &SDL_DestroyRenderer },
-                m_framebuffer { *m_renderer } {
+                m_framebuffer { *m_renderer, framebufferSize } {
                 SDL_SetRenderVSync(m_renderer.get(), 1);
                 SDL_SetRenderDrawColor(m_renderer.get(), background.r, background.g, background.b, 0xFF);
-                SDL_SetRenderLogicalPresentation(m_renderer.get(), FrameBufferWidth, FrameBufferHeight,
+                SDL_SetRenderLogicalPresentation(m_renderer.get(), static_cast<int>(framebufferSize.width),
+                                                 static_cast<int>(framebufferSize.height),
                                                  SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
             }
 
             std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)> m_window;
             std::unique_ptr<SDL_Renderer, decltype(&SDL_DestroyRenderer)> m_renderer;
-            Framebuffer<FrameBufferWidth, FrameBufferHeight> m_framebuffer;
+            Framebuffer m_framebuffer;
     };
 }
