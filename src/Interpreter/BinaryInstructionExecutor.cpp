@@ -25,7 +25,7 @@ namespace chip8 {
                 break;
             case BinaryOperation::Subtract:
                 registers().vx(register1) -= value2;
-                registers().vx(VxRegister::VF) = value1 < value2 ? 1 : 0;
+                registers().vx(VxRegister::VF) = value1 < value2 ? 0 : 1;
                 break;
             case BinaryOperation::ShiftRight:
                 registers().vx(register1) = value2 >> 1;
@@ -37,7 +37,7 @@ namespace chip8 {
                 break;
             case BinaryOperation::SubtractInverted:
                 registers().vx(register1) = value2 - value1;
-                registers().vx(VxRegister::VF) = value2 < value1 ? 1 : 0;
+                registers().vx(VxRegister::VF) = value2 < value1 ? 0 : 1;
                 break;
         }
     }

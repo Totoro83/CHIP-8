@@ -123,11 +123,11 @@ TEST_CASE("Arithmetic instruction tests") {
 
         // Assert
         const uint8_t expectedValue = value1 - value2;
-        const uint8_t expectedBorrow = value1 < value2 ? 1 : 0;
+        const uint8_t expectedBorrowFlag = value1 < value2 ? 0 : 1;
         if (register1 != VxRegister::VF) {
             CHECK(interpreter.vxRegister(register1) == expectedValue);
         }
-        CHECK(interpreter.vxRegister(VxRegister::VF) == expectedBorrow);
+        CHECK(interpreter.vxRegister(VxRegister::VF) == expectedBorrowFlag);
         CHECK(additionalEffect == AdditionalInstructionEffect::None);
     }
 
@@ -158,11 +158,11 @@ TEST_CASE("Arithmetic instruction tests") {
 
         // Assert
         const uint8_t expectedValue = value2 - value1;
-        const uint8_t expectedBorrow = value2 < value1 ? 1 : 0;
+        const uint8_t expectedBorrowFlag = value2 < value1 ? 0 : 1;
         if (register1 != VxRegister::VF) {
             CHECK(interpreter.vxRegister(register1) == expectedValue);
         }
-        CHECK(interpreter.vxRegister(VxRegister::VF) == expectedBorrow);
+        CHECK(interpreter.vxRegister(VxRegister::VF) == expectedBorrowFlag);
         CHECK(additionalEffect == AdditionalInstructionEffect::None);
     }
 
