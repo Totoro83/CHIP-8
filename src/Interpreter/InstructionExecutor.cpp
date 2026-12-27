@@ -61,15 +61,17 @@ namespace chip8 {
             case InstructionCategory::SkipIfEqualToValue: {
                 const auto value = getByte(instruction, InstructionBytePart::Bits0To7);
                 const auto reg = getRegister(instruction, InstructionNibblePart::Bits8To11);
-                if (registers().vx(reg) == value)
+                if (registers().vx(reg) == value) {
                     return AdditionalInstructionEffect::SkipNextInstruction;
+                }
                 break;
             }
             case InstructionCategory::SkipIfNotEqualToValue: {
                 const auto value = getByte(instruction, InstructionBytePart::Bits0To7);
                 const auto reg = getRegister(instruction, InstructionNibblePart::Bits8To11);
-                if (registers().vx(reg) != value)
+                if (registers().vx(reg) != value) {
                     return AdditionalInstructionEffect::SkipNextInstruction;
+                }
                 break;
             }
             case InstructionCategory::SkipIfEqualToRegister: {
@@ -77,8 +79,9 @@ namespace chip8 {
                 const auto register2 = getRegister(instruction, InstructionNibblePart::Bits4to7);
                 unsigned char val1 = registers().vx(register1);
                 unsigned char val2 = registers().vx(register2);
-                if (val1 == val2)
+                if (val1 == val2) {
                     return AdditionalInstructionEffect::SkipNextInstruction;
+                }
                 break;
             }
             case InstructionCategory::StoreInVxRegister: {
@@ -100,6 +103,16 @@ namespace chip8 {
                     getNibble(instruction, InstructionNibblePart::Bits0To3));
                 const BinaryInstructionExecutor executor { hardware() };
                 executor(operation, reg1, reg2);
+                break;
+            }
+            case InstructionCategory::SkipIfNotEqualToRegister: {
+                const auto register1 = getRegister(instruction, InstructionNibblePart::Bits8To11);
+                const auto register2 = getRegister(instruction, InstructionNibblePart::Bits4to7);
+                unsigned char val1 = registers().vx(register1);
+                unsigned char val2 = registers().vx(register2);
+                if (val1 != val2) {
+                    return AdditionalInstructionEffect::SkipNextInstruction;
+                }
                 break;
             }
             case InstructionCategory::StoreInIRegister: {

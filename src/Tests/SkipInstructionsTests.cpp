@@ -45,29 +45,47 @@ TEST_CASE("Skip instructions comparing to constants tests") {
     }
 }
 
-TEST_CASE("0x5*** instructions skip if two registers are equal") {
-    // Arrange
+TEST_CASE("Register comparison tests") {
     const uint8_t value1 = GENERATE(0x00, 0xFF);
     const uint8_t value2 = GENERATE(0x00, 0xFF);
     const uint8_t registerIndex1 = GENERATE(0x0, 0xF);
     const uint8_t registerIndex2 = GENERATE(0x1, 0xE);
+    CAPTURE(value1, value2, registerIndex1, registerIndex2);
+
     const auto register1 = static_cast<VxRegister>(registerIndex1);
     const auto register2 = static_cast<VxRegister>(registerIndex2);
-    const uint16_t instruction = 0x5000 | registerIndex1 << 8 | registerIndex2 << 4;
-    const auto expectedAdditionalEffect = value1 == value2
-                                              ? AdditionalInstructionEffect::SkipNextInstruction
-                                              : AdditionalInstructionEffect::None;
-    CAPTURE(value1, value2, registerIndex1, registerIndex2);
 
     Interpreter interpreter { createInterpreter() };
     interpreter.vxRegister(register1) = value1;
     interpreter.vxRegister(register2) = value2;
 
-    // Act
-    auto additionalEffect = interpreter.execute(instruction);
+    SECTION("0x5*** instructions skip if two registers are equal") {
+        // Arrange
+        const uint16_t instruction = 0x5000 | registerIndex1 << 8 | registerIndex2 << 4;
+        const auto expectedAdditionalEffect = value1 == value2
+                                                  ? AdditionalInstructionEffect::SkipNextInstruction
+                                                  : AdditionalInstructionEffect::None;
 
-    // Assert
-    CHECK(additionalEffect == expectedAdditionalEffect);
+        // Act
+        auto additionalEffect = interpreter.execute(instruction);
+
+        // Assert
+        CHECK(additionalEffect == expectedAdditionalEffect);
+    }
+
+    SECTION("0x9*** instructions skip if two registers are not equal") {
+        // Arrange
+        const uint16_t instruction = 0x9000 | registerIndex1 << 8 | registerIndex2 << 4;
+        const auto expectedAdditionalEffect = value1 == value2
+                                                  ? AdditionalInstructionEffect::None
+                                                  : AdditionalInstructionEffect::SkipNextInstruction;
+
+        // Act
+        auto additionalEffect = interpreter.execute(instruction);
+
+        // Assert
+        CHECK(additionalEffect == expectedAdditionalEffect);
+    }
 }
 
 TEST_CASE("Skipping Instructions advance the program cointer by 4 when matching") {

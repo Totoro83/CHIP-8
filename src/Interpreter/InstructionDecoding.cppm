@@ -26,6 +26,7 @@ namespace chip8 {
         StoreInVxRegister = 0x6,
         AddToVxRegister = 0x7,
         BinaryOperation = 0x8,
+        SkipIfNotEqualToRegister = 0x9,
         StoreInIRegister = 0xA,
         IndexedJump = 0xB,
         GenerateRandomNumber = 0xC,
