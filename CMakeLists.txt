@@ -3,6 +3,7 @@ project(CHIP-8 CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 
+# Find or fetch SDL3
 find_package(SDL3 CONFIG QUIET)
 if (NOT SDL3_FOUND)
     include(FetchContent)
@@ -51,21 +52,22 @@ target_sources(Interpreter PUBLIC FILE_SET CXX_MODULES FILES ${INTERPRETER_MODUL
 target_include_directories(Interpreter PUBLIC src/Interpreter)
 
 # Frontend library
-file(GLOB_RECURSE UI_SOURCES CONFIGURE_DEPENDS
+file(GLOB_RECURSE Frontend_SOURCES CONFIGURE_DEPENDS
         "${CMAKE_CURRENT_SOURCE_DIR}/src/Frontend/*.cpp")
-add_library(UI STATIC ${UI_SOURCES})
+add_library(Frontend STATIC ${Frontend_SOURCES})
 
-file(GLOB_RECURSE UI_MODULES CONFIGURE_DEPENDS
+file(GLOB_RECURSE Frontend_MODULES CONFIGURE_DEPENDS
         "${CMAKE_CURRENT_SOURCE_DIR}/src/Frontend/*.cppm")
-target_sources(UI PUBLIC FILE_SET CXX_MODULES FILES ${UI_MODULES})
+target_sources(Frontend PUBLIC FILE_SET CXX_MODULES FILES ${Frontend_MODULES})
 
-target_include_directories(UI PUBLIC src/Frontend)
-target_link_libraries(UI PUBLIC Interpreter PRIVATE SDL3::SDL3)
+target_include_directories(Frontend PUBLIC src/Frontend)
+target_link_libraries(Frontend PUBLIC Interpreter PRIVATE SDL3::SDL3)
 
 # Executable
 add_executable(CHIP-8 src/main.cpp)
-target_link_libraries(CHIP-8 PRIVATE UI Interpreter)
+target_link_libraries(CHIP-8 PRIVATE Frontend Interpreter)
 
+# Copy SDL3 DLLs to the executable directory
 if (WIN32 AND TARGET SDL3::SDL3-shared)
     add_custom_command(TARGET CHIP-8 POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
@@ -77,6 +79,7 @@ endif ()
 # Tests
 include(CTest)
 if (BUILD_TESTING)
+    # Find or fetch Catch2
     find_package(Catch2 3 CONFIG QUIET)
     if (NOT Catch2_FOUND)
         include(FetchContent)
@@ -87,12 +90,13 @@ if (BUILD_TESTING)
         FetchContent_MakeAvailable(Catch2)
     endif ()
 
+    # Configure tests
     file(GLOB_RECURSE TEST_SOURCES CONFIGURE_DEPENDS
             "${CMAKE_CURRENT_SOURCE_DIR}/src/Tests/*.cpp")
     file(GLOB_RECURSE TEST_MODULES CONFIGURE_DEPENDS
             "${CMAKE_CURRENT_SOURCE_DIR}/src/Tests/*.cppm")
     add_executable(Tests ${TEST_SOURCES})
     target_sources(Tests PRIVATE FILE_SET CXX_MODULES FILES ${TEST_MODULES})
-    target_link_libraries(Tests PRIVATE UI Interpreter Catch2::Catch2WithMain)
+    target_link_libraries(Tests PRIVATE Frontend Interpreter Catch2::Catch2WithMain)
     add_test(NAME Tests COMMAND Tests)
 endif ()
