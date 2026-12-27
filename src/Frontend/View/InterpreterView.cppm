@@ -1,10 +1,10 @@
 ﻿module;
 #include <chrono>
 #include <concepts>
-#include <cstdint>
 #include <functional>
 #include <random>
 #include <ranges>
+#include <SDL3/SDL.h>
 export module InterpreterView;
 import Interpreter;
 import UI;
@@ -37,6 +37,24 @@ export class InterpreterView {
             using namespace ui;
 
             while (m_app.processEvents()) {
+                auto *keys = SDL_GetKeyboardState(nullptr);
+                m_interpreter.setKey(Key::Zero, keys[SDL_SCANCODE_X]);
+                m_interpreter.setKey(Key::One, keys[SDL_SCANCODE_1]);
+                m_interpreter.setKey(Key::Two, keys[SDL_SCANCODE_2]);
+                m_interpreter.setKey(Key::Three, keys[SDL_SCANCODE_3]);
+                m_interpreter.setKey(Key::Four, keys[SDL_SCANCODE_Q]);
+                m_interpreter.setKey(Key::Five, keys[SDL_SCANCODE_W]);
+                m_interpreter.setKey(Key::Six, keys[SDL_SCANCODE_E]);
+                m_interpreter.setKey(Key::Seven, keys[SDL_SCANCODE_A]);
+                m_interpreter.setKey(Key::Eight, keys[SDL_SCANCODE_S]);
+                m_interpreter.setKey(Key::Nine, keys[SDL_SCANCODE_D]);
+                m_interpreter.setKey(Key::A, keys[SDL_SCANCODE_Z]);
+                m_interpreter.setKey(Key::B, keys[SDL_SCANCODE_C]);
+                m_interpreter.setKey(Key::C, keys[SDL_SCANCODE_4]);
+                m_interpreter.setKey(Key::D, keys[SDL_SCANCODE_R]);
+                m_interpreter.setKey(Key::E, keys[SDL_SCANCODE_F]);
+                m_interpreter.setKey(Key::F, keys[SDL_SCANCODE_V]);
+
                 auto& frameBuffer = m_window.frameBuffer();
 
                 m_interpreter.simulateFor(std::chrono::duration_cast<Interpreter::Duration>(m_window.getDeltaTime()));
