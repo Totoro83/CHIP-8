@@ -31,8 +31,10 @@ namespace chip8 {
             static constexpr size_type width = extents_type::static_extent(0);
             /** @brief The height of the screen in pixels. */
             static constexpr size_type height = extents_type::static_extent(1);
+            /** @brief The type of a mutable two-dimensional view of the screen pixels. */
+            using view_type = std::mdspan<value_type, extents_type, std::layout_right>;
             /** @brief The type of a read-only two-dimensional view of the screen pixels. */
-            using const_view_type = std::mdspan<const value_type, extents_type>;
+            using const_view_type = std::mdspan<const value_type, extents_type, std::layout_right>;
 
             /** @brief Provides checked access to a screen pixel. */
             using base::at;
@@ -54,8 +56,8 @@ namespace chip8 {
             using base::fill;
 
             /** @brief Returns a two-dimensional view of the screen pixels. */
-            [[nodiscard]] std::mdspan<value_type, extents_type> view2D() noexcept {
-                return std::mdspan<value_type, extents_type> { data() };
+            [[nodiscard]] view_type view2D() noexcept {
+                return view_type { data() };
             }
 
             /** @brief Returns a read-only two-dimensional view of the screen pixels. */

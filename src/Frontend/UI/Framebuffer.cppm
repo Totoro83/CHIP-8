@@ -35,9 +35,9 @@ namespace ui {
             /** @brief The two-dimensional pixel extents. */
             using extents_type = std::dextents<size_type, 2>;
             /** @brief A mutable two-dimensional view of the pixels. */
-            using view_type = std::mdspan<value_type, extents_type, std::layout_left>;
+            using view_type = std::mdspan<value_type, extents_type>;
             /** @brief A read-only two-dimensional view of the pixels. */
-            using const_view_type = std::mdspan<const value_type, extents_type, std::layout_left>;
+            using const_view_type = std::mdspan<const value_type, extents_type>;
 
             /** @brief The width of the framebuffer in pixels. */
             const size_type m_width;
@@ -101,7 +101,21 @@ namespace ui {
             }
 
             void Render() {
-                SDL_UpdateTexture(m_texture.get(), nullptr, data(), static_cast<int>(m_width * sizeof(Color)));
+                // It would be possible to lock the texture and change the pixels directly in the SDL allocated buffer.
+                // Another optimization would be to use a different representation in Screen.
+                // These optimizations are probably unnecessary, though, since there aren't many pixels to copy, and I
+                // prefer to keep things simple and avoid direct pointer manipulation unless profiling data shows that a
+                // change is needed.
+                std::vector<Color> m_renderBuffer { m_width * m_height };
+
+                for (size_type y = 0; y < m_height; ++y) {
+                    for (size_type x = 0; x < m_width; ++x) {
+                        m_renderBuffer[y * m_width + x] = view2D()[x, y];
+                    }
+                }
+
+                SDL_UpdateTexture(m_texture.get(), nullptr, m_renderBuffer.data(),
+                                  static_cast<int>(m_width * sizeof(Color)));
                 SDL_RenderTexture(&m_renderer, m_texture.get(), nullptr, nullptr);
                 SDL_RenderPresent(&m_renderer);
             }
