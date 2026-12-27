@@ -19,6 +19,7 @@ namespace chip8 {
                 const auto delayTimerDuration = timers().timer(Timer::Delay);
                 const auto sixtiethsOfSecondsInDelayTimer = std::chrono::ceil<sixtiethsOfSecond>(delayTimerDuration);
                 registers().vx(reg) = sixtiethsOfSecondsInDelayTimer.count();
+                break;
             }
             case InputOutputOperation::SetSoundTimer: {
                 const sixtiethsOfSecond duration { registers().vx(reg) };
@@ -26,8 +27,8 @@ namespace chip8 {
                 if (duration.count() >= 2) {
                     audio().isPlayingSound() = true;
                 }
+                break;
             }
-            break;
             case InputOutputOperation::IncrementIRegister:
                 registers().i() += registers().vx(reg);
                 break;
@@ -48,8 +49,8 @@ namespace chip8 {
                         memory().at(address + i) = value % 10;
                     value /= 10;
                 }
+                break;
             }
-            break;
         }
     }
 

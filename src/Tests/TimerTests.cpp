@@ -12,7 +12,7 @@ TEST_CASE("0xF*15 instructions set the delay timer") {
     // Arrange
     const uint8_t registerIndex = GENERATE(0x0, 0x1, 0xF);
     const auto reg = static_cast<VxRegister>(registerIndex);
-    const uint16_t instruction = 0xF007 | registerIndex << 8;
+    const uint16_t instruction = 0xF015 | registerIndex << 8;
     const uint8_t value = GENERATE(0x00, 0x01, 0xFF);
     Interpreter::Duration expected { sixtiethsOfSecond { value } };
     CAPTURE(registerIndex, value);
@@ -63,13 +63,13 @@ TEST_CASE("Advancing time do not decrement timers under 0") {
     CHECK(interpreter.timer(timer) == Interpreter::Duration::zero());
 }
 
-TEST_CASE("0xF*15 instructions read the delay timer") {
+TEST_CASE("0xF*07 instructions read the delay timer") {
     // Arrange
     auto registerIndex = GENERATE(0x0, 0x1, 0xF);
     const auto reg = static_cast<VxRegister>(registerIndex);
     const auto initialRegisterValue = GENERATE(0x00, 0xFF);
     const auto timerValue = GENERATE(0, 1, 0xFF);
-    const uint16_t instruction = 0xF015 | registerIndex << 8;
+    const uint16_t instruction = 0xF007 | registerIndex << 8;
     CAPTURE(registerIndex, initialRegisterValue, timerValue);
 
     Interpreter interpreter { createInterpreter() };
@@ -83,12 +83,12 @@ TEST_CASE("0xF*15 instructions read the delay timer") {
     CHECK(interpreter.vxRegister(reg) == timerValue);
 }
 
-TEST_CASE("0xF*15 instructions round upwards the delay timer value") {
+TEST_CASE("0xF*07 instructions round upwards the delay timer value") {
     // Arrange
     constexpr Interpreter::Duration minDuration { 1 };
     const auto correction = GENERATE_COPY(minDuration, sixtiethsOfSecond { 1 } - minDuration);
     const auto timerValue = sixtiethsOfSecond { 1 } + correction;
-    constexpr uint16_t instruction = 0xF015;
+    constexpr uint16_t instruction = 0xF007;
     CAPTURE(correction);
 
     Interpreter interpreter { createInterpreter() };

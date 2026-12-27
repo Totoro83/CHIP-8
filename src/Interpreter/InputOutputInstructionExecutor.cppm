@@ -3,8 +3,8 @@ import :GenericInstructionExecutor;
 
 namespace chip8 {
     enum class InputOutputOperation {
-        SetDelayTimer = 0x07,
-        GetDelayTimer = 0x15,
+        GetDelayTimer = 0x07,
+        SetDelayTimer = 0x15,
         SetSoundTimer = 0x18,
         IncrementIRegister = 0x1E,
         GetDigitSpriteAddress = 0x29,
