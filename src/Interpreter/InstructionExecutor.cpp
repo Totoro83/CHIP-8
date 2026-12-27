@@ -141,8 +141,7 @@ namespace chip8 {
                 const auto type { getByte(instruction, InstructionBytePart::Bits0To7) };
                 const auto reg { static_cast<VxRegister>(getNibble(instruction, InstructionNibblePart::Bits8To11)) };
                 const InputOutputInstructionExecutor executor { hardware() };
-                executor(static_cast<InputOutputOperation>(type), reg);
-                break;
+                return executor(static_cast<InputOutputOperation>(type), reg);
             }
         }
         return AdditionalInstructionEffect::None;

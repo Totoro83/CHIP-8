@@ -11,13 +11,14 @@ namespace chip8 {
         ExtractBCD = 0x33,
         StoreInMemory = 0x55,
         ReadFromMemory = 0x65,
+        WaitForKeyPress = 0x0A,
     };
 
     class InputOutputInstructionExecutor final : public GenericInstructionExecutor {
         public:
             explicit InputOutputInstructionExecutor(Hardware& hardware) : GenericInstructionExecutor(hardware) { }
 
-            void operator()(InputOutputOperation operation, VxRegister reg) const noexcept;
+            AdditionalInstructionEffect operator()(InputOutputOperation operation, VxRegister reg) const noexcept;
 
         private:
             enum class MemoryCopyDirection {

@@ -36,6 +36,10 @@ namespace chip8 {
                 return m_hardware.screen();
             }
 
+            [[nodiscard]] Keys& keys() const noexcept {
+                return m_hardware.keys();
+            }
+
         private:
             Hardware& m_hardware;
     };

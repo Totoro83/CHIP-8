@@ -87,7 +87,9 @@ namespace chip8 {
              */
             AdditionalInstructionEffect execute(const uint16_t instruction) noexcept {
                 const auto executor = InstructionExecutor { m_hardware, m_randomGeneratorFunction };
-                return executor(instruction);
+                const auto additionalInstructionEffect = executor(instruction);
+                m_hardware.keys().updatePreviousKeys();
+                return additionalInstructionEffect;
             }
 
             /** @brief Retrieves the reference to the stack of the interpreter. */

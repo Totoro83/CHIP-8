@@ -7,8 +7,8 @@ import :InputOutputInstructionExecutor;
 namespace chip8 {
     using sixtiethsOfSecond = std::chrono::duration<uint8_t, std::ratio<1, 60>>;
 
-    void InputOutputInstructionExecutor::operator()(const InputOutputOperation operation,
-                                                    const VxRegister reg) const noexcept {
+    AdditionalInstructionEffect InputOutputInstructionExecutor::operator()(const InputOutputOperation operation,
+                                                                           const VxRegister reg) const noexcept {
         switch (operation) {
             case InputOutputOperation::SetDelayTimer: {
                 const sixtiethsOfSecond duration { registers().vx(reg) };
@@ -51,7 +51,19 @@ namespace chip8 {
                 }
                 break;
             }
+            case InputOutputOperation::WaitForKeyPress: {
+                for (auto keyIndex = 0; keyIndex < 0xF; ++keyIndex) {
+                    const auto key = static_cast<Key>(keyIndex);
+
+                    if (!keys().isKeySet(key) && keys().wasKeySet(key)) {
+                        registers().vx(reg) = keyIndex;
+                        return AdditionalInstructionEffect::None;
+                    }
+                }
+                return AdditionalInstructionEffect::DontIncrementProgramCounter;
+            }
         }
+        return AdditionalInstructionEffect::None;
     }
 
     void InputOutputInstructionExecutor::copyBetweenRegistersAndMemory(const MemoryCopyDirection direction,

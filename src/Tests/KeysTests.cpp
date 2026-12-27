@@ -1,6 +1,7 @@
 ﻿#include "catch2/catch_test_macros.hpp"
 #include "catch2/generators/catch_generators.hpp"
 #include "catch2/generators/catch_generators_range.hpp"
+#include <ranges>
 
 import Interpreter;
 import InterpreterTestUtilities;
@@ -96,5 +97,54 @@ TEST_CASE("Key instructions tests") {
                                   ? AdditionalInstructionEffect::None
                                   : AdditionalInstructionEffect::SkipNextInstruction;
         CHECK(additionalEffect == expectedEffect);
+    }
+}
+
+TEST_CASE("0xF*0A instructions wait when called until a key is pressed") {
+    Interpreter interpreter { createInterpreter() };
+
+    SECTION("Not pressing any button don't stop waiting") {
+        // Act
+        auto additionalEffect = interpreter.execute(0xF00A);
+
+        // Assert
+        CHECK(additionalEffect == AdditionalInstructionEffect::DontIncrementProgramCounter);
+    }
+
+    SECTION("Pressing a button but not releasing don't stop waiting") {
+        // Arrange
+        interpreter.execute(0xF00A);
+
+        // Act
+        interpreter.setKey(Key::A, true);
+        auto additionalEffect = interpreter.execute(0xF00A);
+
+        // Assert
+        CHECK(additionalEffect == AdditionalInstructionEffect::DontIncrementProgramCounter);
+    }
+
+    SECTION("Pressing and releasing a button returns the button pressed") {
+        // Arrange
+        auto keyIndex = GENERATE(range(0, 15));
+        auto registerIndex = GENERATE(0x0, 0x1, 0xF);
+        auto initialValue = GENERATE(0x0, 0xF);
+        CAPTURE(keyIndex, registerIndex, initialValue);
+
+        auto key = static_cast<Key>(keyIndex);
+        auto reg = static_cast<VxRegister>(registerIndex);
+        auto instruction = 0xF00A | registerIndex << 8;
+
+        interpreter.vxRegister(reg) = initialValue;
+
+        // Act
+        interpreter.execute(instruction);
+        interpreter.setKey(key, true);
+        interpreter.execute(instruction);
+        interpreter.setKey(key, false);
+        auto additionalEffect = interpreter.execute(instruction);
+
+        // Assert
+        CHECK(interpreter.vxRegister(reg) == keyIndex);
+        CHECK(additionalEffect == AdditionalInstructionEffect::None);
     }
 }

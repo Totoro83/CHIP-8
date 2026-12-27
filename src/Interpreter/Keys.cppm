@@ -1,6 +1,7 @@
 ﻿module;
 #include <bitset>
 #include <cstdint>
+#include <stdexcept>
 export module Interpreter:Keys;
 
 namespace chip8 {
@@ -34,9 +35,18 @@ namespace chip8 {
                 return m_keys[getKeyIndex(key)];
             }
 
+            [[nodiscard]] bool wasKeySet(const Key key) const {
+                return m_previousKeys[getKeyIndex(key)];
+            }
+
+            void updatePreviousKeys() noexcept {
+                m_previousKeys = m_keys;
+            }
+
         private:
             std::bitset<16> m_keys { };
+            std::bitset<16> m_previousKeys { };
 
-            [[nodiscard]] uint8_t getKeyIndex(const Key key) const;
+            [[nodiscard]] uint8_t getKeyIndex(Key key) const;
     };
 }
