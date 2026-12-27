@@ -1,5 +1,7 @@
 ﻿module;
+#include <chrono>
 #include <memory>
+#include <ratio>
 #include <string_view>
 #include <SDL3/SDL.h>
 export module UI:FramebufferWindow;
@@ -24,6 +26,15 @@ namespace ui {
             void Update() noexcept {
                 SDL_RenderClear(m_renderer.get());
                 m_framebuffer.Render();
+                m_previousPerformanceCounter = m_currentPerformanceCounter;
+                m_currentPerformanceCounter = SDL_GetPerformanceCounter();
+            }
+
+            [[nodiscard]] std::chrono::duration<double> getDeltaTime() const noexcept {
+                return std::chrono::duration<float> {
+                    static_cast<double>(m_currentPerformanceCounter - m_previousPerformanceCounter) /
+                    static_cast<double>(m_performanceFrequency)
+                };
             }
 
         private:
@@ -58,5 +69,8 @@ namespace ui {
             std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)> m_window;
             std::unique_ptr<SDL_Renderer, decltype(&SDL_DestroyRenderer)> m_renderer;
             Framebuffer m_framebuffer;
+            Uint64 m_previousPerformanceCounter { SDL_GetPerformanceCounter() };
+            Uint64 m_currentPerformanceCounter { m_previousPerformanceCounter };
+            const Uint64 m_performanceFrequency { SDL_GetPerformanceFrequency() };
     };
 }

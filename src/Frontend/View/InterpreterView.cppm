@@ -38,13 +38,12 @@ export class InterpreterView {
 
             while (m_app.processEvents()) {
                 auto& frameBuffer = m_window.frameBuffer();
-                const auto frameBuffer2D = frameBuffer.view2D();
 
-                for (int x = 0; x < Screen::width; ++x) {
-                    for (int y = 0; y < Screen::height; ++y) {
-                        frameBuffer2D[x, y] = (x + y) % 2 == 0 ? Color::White : Color::Black;
-                    }
-                }
+                m_interpreter.simulateFor(std::chrono::duration_cast<Interpreter::Duration>(m_window.getDeltaTime()));
+
+                std::ranges::copy(m_interpreter.getScreenData() | std::views::transform([](auto value) {
+                    return value ? Color::White : Color::Black;
+                }), frameBuffer.begin());
 
                 m_window.Update();
             }
