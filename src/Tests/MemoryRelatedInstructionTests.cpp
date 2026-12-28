@@ -92,6 +92,7 @@ TEST_CASE("Memory read and write instruction tests") {
         // Act
         auto additionalEffect = interpreter.execute(instruction);
 
+        // Assert
         auto registers = getRegisterRange(interpreter, 0, elementCount);
         CHECK_THAT(registers, Catch::Matchers::RangeEquals(expectedSequence));
         CHECK(interpreter.iRegister() == initialAddress + elementCount);
