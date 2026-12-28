@@ -86,8 +86,7 @@ namespace chip8 {
              * @return Additional effects during the normal fetch-and-execute cycle.
              */
             AdditionalInstructionEffect execute(const uint16_t instruction) noexcept {
-                const auto executor = InstructionExecutor { m_hardware, m_randomGeneratorFunction };
-                const auto additionalInstructionEffect = executor(instruction);
+                const auto additionalInstructionEffect = m_executor(instruction);
                 m_hardware.keys().updatePreviousKeys();
                 return additionalInstructionEffect;
             }
@@ -133,5 +132,6 @@ namespace chip8 {
             std::function<uint8_t()> m_randomGeneratorFunction;
             Duration m_notConsumedTime { };
             Duration m_instructionDuration;
+            InstructionExecutor m_executor { m_hardware, m_randomGeneratorFunction };
     };
 }

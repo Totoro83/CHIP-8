@@ -40,6 +40,17 @@ endif ()
 
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_DEBUG FALSE)
 
+# Common library
+file(GLOB_RECURSE COMMON_SOURCES CONFIGURE_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/Common/*.cpp")
+add_library(Common STATIC ${COMMON_SOURCES})
+
+file(GLOB_RECURSE COMMON_MODULES CONFIGURE_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/Common/*.cppm")
+target_sources(Common PUBLIC FILE_SET CXX_MODULES FILES ${COMMON_MODULES})
+
+target_include_directories(Common PUBLIC src/Common)
+
 # Interpreter library
 file(GLOB_RECURSE INTERPRETER_SOURCES CONFIGURE_DEPENDS
         "${CMAKE_CURRENT_SOURCE_DIR}/src/Interpreter/*.cpp")
@@ -50,6 +61,7 @@ file(GLOB_RECURSE INTERPRETER_MODULES CONFIGURE_DEPENDS
 target_sources(Interpreter PUBLIC FILE_SET CXX_MODULES FILES ${INTERPRETER_MODULES})
 
 target_include_directories(Interpreter PUBLIC src/Interpreter)
+target_link_libraries(Interpreter PUBLIC Common)
 
 # Frontend library
 file(GLOB_RECURSE Frontend_SOURCES CONFIGURE_DEPENDS
@@ -61,7 +73,7 @@ file(GLOB_RECURSE Frontend_MODULES CONFIGURE_DEPENDS
 target_sources(Frontend PUBLIC FILE_SET CXX_MODULES FILES ${Frontend_MODULES})
 
 target_include_directories(Frontend PUBLIC src/Frontend)
-target_link_libraries(Frontend PUBLIC Interpreter PRIVATE SDL3::SDL3)
+target_link_libraries(Frontend PUBLIC Interpreter Common PRIVATE SDL3::SDL3)
 
 # Executable
 add_executable(CHIP-8 src/main.cpp)

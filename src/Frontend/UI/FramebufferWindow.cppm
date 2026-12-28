@@ -6,8 +6,8 @@
 #include <SDL3/SDL.h>
 export module UI:FramebufferWindow;
 import :Framebuffer;
-import :Color;
-import :Size;
+import Color;
+import Size;
 
 namespace ui {
     /**
@@ -42,6 +42,7 @@ namespace ui {
              * @brief Creates a window and its renderer for the given framebuffer size.
              *
              * @param title Title displayed by the window.
+             * @param framebufferSize Dimensions of the framebuffer in pixels.
              * @param background Color used to clear the window
              * @param pixelMultiplier is the initial number of screen pixels for every side of a framebuffer pixel
              *

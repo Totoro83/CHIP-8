@@ -4,7 +4,7 @@
 #include <SDL3/SDL.h>
 export module UI:Application;
 import :FramebufferWindow;
-import :Size;
+import Size;
 import :Audio;
 
 namespace ui {
@@ -24,9 +24,9 @@ namespace ui {
             Application& operator=(Application&&) = default;
 
             /**
-             * @brief Processes pending events and waits before the next frame.
+             * @brief Processes pending events.
              *
-             * @return true if the application is meant to continue its execution
+             * @return true if the application is meant to continue its execution.
              */
             bool processEvents() {
                 SDL_Event event;
@@ -40,11 +40,13 @@ namespace ui {
             /**
              * @brief Creates a framebuffer window.
              *
-             * @param pixelMultiplier is the initial number of screen pixels for every side of a framebuffer pixel
+             * @param title Title displayed by the window.
+             * @param framebufferSize Dimensions of the framebuffer in pixels.
+             * @param pixelMultiplier is the initial number of screen pixels for every side of a framebuffer pixel.
              */
-            FramebufferWindow createFramebufferWindow(const std::string_view title,
-                                                      const Size framebufferSize,
-                                                      const size_t pixelMultiplier = 16) {
+            [[nodiscard]] FramebufferWindow createFramebufferWindow(const std::string_view title,
+                                                                    const Size framebufferSize,
+                                                                    const size_t pixelMultiplier = 16) {
                 return FramebufferWindow { title, framebufferSize, pixelMultiplier };
             }
 
@@ -56,10 +58,11 @@ namespace ui {
              * @param phase The initial phase in radians.
              * @param fadeDuration The time used to fade the audio when playback starts or stops.
              */
-            AudioSineWave createSineWave(const double frequency, const double amplitude = 1, const double phase = 0,
-                                         const std::chrono::duration<double> fadeDuration =
-                                                 std::chrono::milliseconds { 15 }) {
-                return AudioSineWave { frequency, amplitude, phase, fadeDuration };
+            [[nodiscard]] SineAudioWavePlayer createSineWave(const double frequency, const double amplitude = 1,
+                                                             const double phase = 0,
+                                                             const std::chrono::duration<double> fadeDuration =
+                                                                     std::chrono::milliseconds { 15 }) {
+                return SineAudioWavePlayer { frequency, amplitude, phase, fadeDuration };
             }
 
             ~Application() {

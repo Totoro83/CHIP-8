@@ -1,4 +1,4 @@
-﻿export module UI:Size;
+﻿export module Size;
 
 namespace ui {
     /** @brief Represents immutable two-dimensional dimensions. */

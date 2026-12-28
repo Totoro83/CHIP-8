@@ -1,6 +1,6 @@
 ﻿module;
 #include <cstdint>
-export module UI:Color;
+export module Color;
 
 namespace ui {
     /** @brief An RGBA color with 8-bit channels and an opaque default alpha. */

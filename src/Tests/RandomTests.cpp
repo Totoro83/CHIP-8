@@ -45,3 +45,16 @@ TEST_CASE("0xC*** instructions generate random numbers") {
     CHECK_THAT(returnedRandomNumbers, Catch::Matchers::RangeEquals(expectedValues));
     CHECK(std::ranges::all_of(additionalEffects, noAdditionalEffect));
 }
+
+TEST_CASE("Random generator state persists between instruction executions") {
+    // Arrange
+    auto generator = [value = uint8_t { 0 }] mutable { return value++; };
+    Interpreter interpreter { createInterpreter(generator) };
+
+    // Act
+    interpreter.execute(0xC0FF);
+    interpreter.execute(0xC0FF);
+
+    // Assert
+    CHECK(interpreter.vxRegister(VxRegister::V0) == 1);
+}

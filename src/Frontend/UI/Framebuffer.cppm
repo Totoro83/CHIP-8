@@ -6,8 +6,8 @@
 #include <vector>
 #include <SDL3/SDL.h>
 export module UI:Framebuffer;
-import :Color;
-import :Size;
+import Color;
+import Size;
 
 namespace ui {
     class FramebufferWindow;
