@@ -1,16 +1,20 @@
 ﻿module;
+#include <chrono>
 #include <string_view>
 #include <SDL3/SDL.h>
 export module UI:Application;
 import :FramebufferWindow;
 import :Size;
+import :Audio;
 
 namespace ui {
     /** @brief Manages a SDL3 application, and application flow. */
     export class Application final {
         public:
             Application() {
-                SDL_Init(SDL_INIT_VIDEO);
+                if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) {
+                    throw std::runtime_error { SDL_GetError() };
+                }
             }
 
             Application(Application&) = delete;
@@ -42,6 +46,20 @@ namespace ui {
                                                       const Size framebufferSize,
                                                       const size_t pixelMultiplier = 16) {
                 return FramebufferWindow { title, framebufferSize, pixelMultiplier };
+            }
+
+            /**
+             * @brief Creates a sine-wave audio source.
+             *
+             * @param frequency The tone frequency in hertz.
+             * @param amplitude The tone amplitude.
+             * @param phase The initial phase in radians.
+             * @param fadeDuration The time used to fade the audio when playback starts or stops.
+             */
+            AudioSineWave createSineWave(const double frequency, const double amplitude = 1, const double phase = 0,
+                                         const std::chrono::duration<double> fadeDuration =
+                                                 std::chrono::milliseconds { 15 }) {
+                return AudioSineWave { frequency, amplitude, phase, fadeDuration };
             }
 
             ~Application() {

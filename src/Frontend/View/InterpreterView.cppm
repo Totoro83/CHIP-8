@@ -18,10 +18,12 @@ export class InterpreterView {
          * @throw std::length_error if the rom is too large for the interpreter
          */
         explicit InterpreterView(std::ranges::input_range auto&& rom)
-            requires std::same_as<std::ranges::range_value_t<decltype(rom)>, uint8_t> : m_interpreter {
-            std::chrono::duration_cast<chip8::Interpreter::Duration>(std::chrono::milliseconds { 1 }),
-            [this] { return generateRandomNumber(); }
-        } {
+            requires std::same_as<std::ranges::range_value_t<decltype(rom)>, uint8_t> :
+            m_audioSineWave { m_application.createSineWave(4000) },
+            m_interpreter {
+                std::chrono::duration_cast<chip8::Interpreter::Duration>(std::chrono::milliseconds { 1 }),
+                [this] { return generateRandomNumber(); }
+            } {
             auto data = m_interpreter.getDataRange();
 
             if (rom.size() > data.size()) {
@@ -36,7 +38,7 @@ export class InterpreterView {
             using namespace chip8;
             using namespace ui;
 
-            while (m_app.processEvents()) {
+            while (m_application.processEvents()) {
                 auto *keys = SDL_GetKeyboardState(nullptr);
                 m_interpreter.setKey(Key::Zero, keys[SDL_SCANCODE_X]);
                 m_interpreter.setKey(Key::One, keys[SDL_SCANCODE_1]);
@@ -59,10 +61,11 @@ export class InterpreterView {
 
                 m_interpreter.simulateFor(std::chrono::duration_cast<Interpreter::Duration>(m_window.getDeltaTime()));
 
+                m_audioSineWave.setPlaying(m_interpreter.isPlayingSound());
+
                 std::ranges::copy(m_interpreter.getScreenData() | std::views::transform([](auto value) {
                     return value ? Color::White : Color::Black;
                 }), frameBuffer.begin());
-
                 m_window.Update();
             }
         }
@@ -75,8 +78,9 @@ export class InterpreterView {
         static constexpr size_t initialPixelSize = 16;
         std::mt19937 m_generator { std::random_device { }() };
         std::uniform_int_distribution<> m_distribution { 0, 0xFF };
-        ui::Application m_app { };
-        ui::FramebufferWindow m_window = m_app.createFramebufferWindow(
-                "chip8", ui::Size { chip8::Screen::width, chip8::Screen::height }, initialPixelSize);
+        ui::Application m_application { };
+        ui::AudioSineWave m_audioSineWave;
+        ui::FramebufferWindow m_window = m_application.createFramebufferWindow(
+                "Chip-8", ui::Size { chip8::Screen::width, chip8::Screen::height }, initialPixelSize);
         chip8::Interpreter m_interpreter;
 };
