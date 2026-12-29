@@ -10,7 +10,7 @@ using namespace chip8;
 
 TEST_CASE("Pressing a key set that key only as pressed") {
     // Arrange
-    const auto keyPressed = static_cast<Key>(GENERATE(range(0, 16)));
+    const auto keyPressed = static_cast<Key>(GENERATE(range(0x0, 0x10)));
 
     Interpreter interpreter { createInterpreter() };
 
@@ -49,7 +49,7 @@ TEST_CASE("Reading an invalid key throws") {
 
 TEST_CASE("Set keys can be deselected") {
     // Arrange
-    const auto key = static_cast<Key>(GENERATE(range(0, 16)));
+    const auto key = static_cast<Key>(GENERATE(range(0x0, 0x10)));
     Interpreter interpreter { createInterpreter() };
 
     // Act
@@ -61,7 +61,7 @@ TEST_CASE("Set keys can be deselected") {
 }
 
 TEST_CASE("Key instructions tests") {
-    const auto key = static_cast<Key>(GENERATE(range(0, 16)));
+    const auto key = static_cast<Key>(GENERATE(range(0x0, 0x10)));
     const auto registerValue = GENERATE(0x0, 0x1, 0xF);
     const auto registerIndex = GENERATE(0x0, 0x1, 0xF);
     const auto reg = static_cast<VxRegister>(registerIndex);
@@ -125,7 +125,7 @@ TEST_CASE("0xF*0A instructions wait when called until a key is pressed") {
 
     SECTION("Pressing and releasing a button returns the button pressed") {
         // Arrange
-        auto keyIndex = GENERATE(range(0, 15));
+        auto keyIndex = GENERATE(range(0x0, 0x10));
         auto registerIndex = GENERATE(0x0, 0x1, 0xF);
         auto initialValue = GENERATE(0x0, 0xF);
         CAPTURE(keyIndex, registerIndex, initialValue);

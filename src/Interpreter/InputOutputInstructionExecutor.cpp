@@ -52,7 +52,7 @@ namespace chip8 {
                 break;
             }
             case InputOutputOperation::WaitForKeyPress: {
-                for (auto keyIndex = 0; keyIndex < 0xF; ++keyIndex) {
+                for (auto keyIndex = 0; keyIndex < 0x10; ++keyIndex) {
                     const auto key = static_cast<Key>(keyIndex);
 
                     if (!keys().isKeySet(key) && keys().wasKeySet(key)) {
