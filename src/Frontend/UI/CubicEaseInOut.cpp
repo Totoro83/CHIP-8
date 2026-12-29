@@ -1,4 +1,5 @@
 ﻿module;
+#include <cmath>
 module UI;
 import :CubicEaseInOut;
 
@@ -18,7 +19,7 @@ namespace ui {
             }
             const double progress = static_cast<double>(m_transitionSample) / static_cast<double>(m_sampleCount);
             const double easedProgress = progress * progress * (3.0 - 2.0 * progress);
-            m_value = m_valueStart + (target - m_valueStart) * easedProgress;
+            m_value = std::lerp(m_valueStart, target, easedProgress);
         }
         return m_value;
     }
