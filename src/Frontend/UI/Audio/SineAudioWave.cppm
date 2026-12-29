@@ -6,7 +6,7 @@ import :SineWaveGenerator;
 
 namespace ui {
     /** @brief Generates sine-wave samples with eased playback gain. */
-    class SineAudioWave final {
+    export class SineAudioWave final {
         public:
             /**
              * @brief Creates a sine-wave sample generator with the specified sound and fade parameters.
