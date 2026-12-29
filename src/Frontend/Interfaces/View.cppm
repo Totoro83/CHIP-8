@@ -21,7 +21,10 @@ namespace view {
             /** @brief Returns whether the given CHIP-8 key is pressed. */
             [[nodiscard]] virtual bool isKeyPressed(chip8::Key) const noexcept = 0;
 
-            /** @brief Updates the displayed image with the given pixel colors. */
+            /** @brief Updates the displayed image with the given pixel colors.
+             *
+             * @note This could not be instantaneous (for example, it could wait for the VBlank).
+             */
             virtual void setImage(std::span<const ui::Color>) = 0;
 
             /**

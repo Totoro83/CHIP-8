@@ -1,4 +1,5 @@
 ﻿module;
+#include <compare>
 #include <cstdint>
 export module Color;
 
@@ -13,6 +14,9 @@ namespace ui {
         uint8_t b { };
         /** @brief The alpha channel, initialized to fully opaque. */
         uint8_t a { 0xFF };
+
+        /** @brief Compares all RGBA channels for equality. */
+        constexpr bool operator==(const Color&) const = default;
 
         static const Color Black;
         static const Color White;

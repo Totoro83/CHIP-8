@@ -102,6 +102,17 @@ if (BUILD_TESTING)
         FetchContent_MakeAvailable(Catch2)
     endif ()
 
+    # Find or fetch Trompeloeil
+    find_package(trompeloeil 49 CONFIG QUIET)
+    if (NOT trompeloeil_FOUND)
+        include(FetchContent)
+        FetchContent_Declare(trompeloeil
+                GIT_REPOSITORY https://github.com/rollbear/trompeloeil.git
+                GIT_TAG v49
+                GIT_SHALLOW TRUE)
+        FetchContent_MakeAvailable(trompeloeil)
+    endif ()
+
     # Configure tests
     file(GLOB_RECURSE TEST_SOURCES CONFIGURE_DEPENDS
             "${CMAKE_CURRENT_SOURCE_DIR}/src/Tests/*.cpp")
@@ -109,6 +120,6 @@ if (BUILD_TESTING)
             "${CMAKE_CURRENT_SOURCE_DIR}/src/Tests/*.cppm")
     add_executable(Tests ${TEST_SOURCES})
     target_sources(Tests PRIVATE FILE_SET CXX_MODULES FILES ${TEST_MODULES})
-    target_link_libraries(Tests PRIVATE Frontend Interpreter Catch2::Catch2WithMain)
+    target_link_libraries(Tests PRIVATE Frontend Interpreter Catch2::Catch2WithMain trompeloeil::trompeloeil)
     add_test(NAME Tests COMMAND Tests)
 endif ()
