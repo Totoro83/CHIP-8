@@ -42,9 +42,9 @@ namespace chip8 {
                         screen2D[positionX + x, positionY + y] ^= valueToWrite;
                         hasUnsetPixels |= previousPixel && !pixel;
                     }
-
-                    registers().vx(VxRegister::VF) = hasUnsetPixels ? 1 : 0;
                 }
+
+                registers().vx(VxRegister::VF) = hasUnsetPixels ? 1 : 0;
                 break;
             }
             case InstructionCategory::AbsoluteJump: {
