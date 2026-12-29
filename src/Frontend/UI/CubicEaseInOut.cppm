@@ -4,7 +4,7 @@ export module UI:CubicEaseInOut;
 
 namespace ui {
     /** @brief Interpolates values using a cubic ease-in-out curve. */
-    class CubicEaseInOut final {
+    export class CubicEaseInOut final {
         public:
             /**
              * @brief Creates an easing interpolator with the specified sample count.

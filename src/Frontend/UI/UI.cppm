@@ -5,4 +5,5 @@ export import :Application;
 export import :FramebufferWindow;
 export import :Framebuffer;
 export import :Audio;
+export import :CubicEaseInOut;
 export import :KeyboardInput;
