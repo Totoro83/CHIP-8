@@ -26,6 +26,10 @@ namespace chip8 {
                 bool hasUnsetPixels = false;
 
                 for (int y = 0; y < height; ++y) {
+                    if (positionY + y >= screen().height) {
+                        break;
+                    }
+
                     const int rowPointer = registers().i() + y;
                     if (rowPointer >= memory().size()) {
                         break;
@@ -33,8 +37,8 @@ namespace chip8 {
                     const auto row = memory().at(rowPointer);
 
                     for (int x = 0; x < 8; ++x) {
-                        if (positionX + x >= screen().width || positionY + y >= screen().height) {
-                            continue;
+                        if (positionX + x >= screen().width) {
+                            break;
                         }
                         const bool valueToWrite = ((row << x) & 0b1000'0000) != 0;
                         const auto& pixel = screen2D[positionX + x, positionY + y];
