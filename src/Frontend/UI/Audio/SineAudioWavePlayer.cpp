@@ -1,4 +1,6 @@
 ﻿module;
+#include <cmath>
+#include <cstddef>
 #include <SDL3/SDL.h>
 #include <thread>
 module UI;
@@ -36,7 +38,10 @@ namespace ui {
 
     SineAudioWavePlayer::SineAudioWavePlayer(const double frequency, const double amplitude, const double phase,
                                              const std::chrono::duration<double> fadeDuration) :
-        m_sineAudioWave { frequency, amplitude, phase, sampleRate, fadeDuration },
+        m_sineAudioWave {
+            frequency, amplitude, phase, sampleRate,
+            static_cast<size_t>(std::round(sampleRate * fadeDuration.count()))
+        },
         m_stream { &createAudioStream(), &SDL_DestroyAudioStream } {
         SDL_ResumeAudioStreamDevice(m_stream.get());
     }

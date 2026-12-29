@@ -1,23 +1,17 @@
 module;
-#include <cstdint>
-#include <chrono>
+#include <cstddef>
 export module UI:CubicEaseInOut;
 
 namespace ui {
     /** @brief Interpolates values using a cubic ease-in-out curve. */
     class CubicEaseInOut final {
         public:
-            /** @brief The duration type used for easing transitions. */
-            using duration = std::chrono::duration<double>;
-
             /**
-             * @brief Creates an easing interpolator with the specified sample count and duration.
+             * @brief Creates an easing interpolator with the specified sample count.
              *
              * @param sampleCount The number of samples used for a transition.
-             * @param fadeDuration The duration of a transition.
              */
-            explicit CubicEaseInOut(const size_t sampleCount, const duration fadeDuration) :
-                m_sampleCount { sampleCount }, m_fadeDuration { fadeDuration } { }
+            explicit CubicEaseInOut(const std::size_t sampleCount) : m_sampleCount { sampleCount } { }
 
             /**
              * @brief Advances the interpolation toward the specified target.
@@ -27,13 +21,17 @@ namespace ui {
              */
             double getNextValue(double target) noexcept;
 
+            [[nodiscard]] double getValue() const noexcept { return m_value; }
+
+            void jumpTo(const double target) noexcept {
+                m_valueTarget = m_value = target;
+            }
+
         private:
             std::size_t m_sampleCount;
-            duration m_fadeDuration;
             std::size_t m_transitionSample { };
             double m_value { };
             double m_valueStart { };
             double m_valueTarget { };
-            duration m_transitionTime { };
     };
 }

@@ -1,6 +1,8 @@
 ﻿module;
 #include <atomic>
 #include <chrono>
+#include <cstddef>
+#include <memory>
 #include <SDL3/SDL.h>
 #include <vector>
 export module UI:Audio;
@@ -36,8 +38,8 @@ namespace ui {
                 ShutdownComplete
             };
 
-            explicit SineAudioWavePlayer(double frequency, double amplitude, double phase,
-                                         std::chrono::duration<double> fadeDuration);
+            SineAudioWavePlayer(double frequency, double amplitude, double phase,
+                                std::chrono::duration<double> fadeDuration);
 
             SDL_AudioStream& createAudioStream();
 

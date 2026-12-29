@@ -1,5 +1,5 @@
 module;
-#include <chrono>
+#include <cstddef>
 export module UI:SineAudioWave;
 import :CubicEaseInOut;
 import :SineWaveGenerator;
@@ -8,8 +8,6 @@ namespace ui {
     /** @brief Generates sine-wave samples with eased playback gain. */
     class SineAudioWave final {
         public:
-            using duration = std::chrono::duration<double>;
-
             /**
              * @brief Creates a sine-wave sample generator with the specified sound and fade parameters.
              *
@@ -17,11 +15,10 @@ namespace ui {
              * @param amplitude The amplitude of the generated wave.
              * @param phase The initial phase of the generated wave, in radians.
              * @param sampleRate The number of samples generated per second.
-             * @param fadeDuration The duration of gain transitions when playback starts or stops.
-             *
-             * @throws std::out_of_range if fadeDuration is not positive.
+             * @param fadeSampleCount The number of samples used for gain transitions when playback starts or stops.
              */
-            SineAudioWave(double frequency, double amplitude, double phase, double sampleRate, duration fadeDuration);
+            SineAudioWave(double frequency, double amplitude, double phase, double sampleRate,
+                          std::size_t fadeSampleCount);
 
             /** @brief Returns the next sample, fading the gain according to whether playback is requested. */
             float getNextSample(bool shouldPlay) noexcept;

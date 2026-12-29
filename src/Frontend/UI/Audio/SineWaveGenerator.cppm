@@ -4,7 +4,7 @@ export module UI:SineWaveGenerator;
 
 namespace ui {
     /** @brief Generates samples for a sine wave. */
-    export class SineWaveGenerator final {
+    class SineWaveGenerator final {
         static constexpr double maxPhase = 2.0 * std::numbers::pi;
 
         public:
