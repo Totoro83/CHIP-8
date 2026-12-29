@@ -21,8 +21,13 @@ namespace ui {
              */
             double getNextValue(double target) noexcept;
 
+            /** @brief Returns the current interpolated value. */
             [[nodiscard]] double getValue() const noexcept { return m_value; }
 
+            /** @brief Immediately sets the current value and target, skipping the transition.
+             *
+             * @param target The value to set.
+             */
             void jumpTo(const double target) noexcept {
                 m_valueTarget = m_value = target;
             }
