@@ -234,5 +234,5 @@ integration tests.
 
 ## Other related resources
 
-- [ADRs](ADRs/README.md)
+- [ADRs](ADRs/Index.md)
 - [Project overview](PROJECT.md)
