@@ -81,9 +81,8 @@ namespace chip8 {
             case InstructionCategory::SkipIfEqualToRegister: {
                 const auto register1 = getRegister(instruction, InstructionNibblePart::Bits8To11);
                 const auto register2 = getRegister(instruction, InstructionNibblePart::Bits4to7);
-                unsigned char val1 = registers().vx(register1);
-                unsigned char val2 = registers().vx(register2);
-                if (val1 == val2) {
+                const auto val1 = registers().vx(register1);
+                if (auto val2 = registers().vx(register2); val1 == val2) {
                     return AdditionalInstructionEffect::SkipNextInstruction;
                 }
                 break;
@@ -112,8 +111,8 @@ namespace chip8 {
             case InstructionCategory::SkipIfNotEqualToRegister: {
                 const auto register1 = getRegister(instruction, InstructionNibblePart::Bits8To11);
                 const auto register2 = getRegister(instruction, InstructionNibblePart::Bits4to7);
-                unsigned char val1 = registers().vx(register1);
-                unsigned char val2 = registers().vx(register2);
+                auto val1 = registers().vx(register1);
+                auto val2 = registers().vx(register2);
                 if (val1 != val2) {
                     return AdditionalInstructionEffect::SkipNextInstruction;
                 }
