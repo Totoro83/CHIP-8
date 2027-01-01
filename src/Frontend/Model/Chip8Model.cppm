@@ -13,7 +13,9 @@ namespace model {
     export class Chip8Model : public Model {
         public:
             explicit Chip8Model(std::function<uint8_t()> randomNumberGenerator) :
-                m_interpreter { std::chrono::milliseconds { 1 }, std::move(randomNumberGenerator) } { }
+                m_interpreter {
+                    std::chrono::milliseconds { 1 }, chip8::Quirks::None, std::move(randomNumberGenerator)
+                } { }
 
             void simulateFor(const std::chrono::duration<double> duration) noexcept override {
                 m_interpreter.simulateFor(std::chrono::duration_cast<chip8::Interpreter::Duration>(duration));

@@ -14,13 +14,19 @@ export namespace chip8 {
         return 0;
     }
 
-    Interpreter createInterpreter(const std::function<uint8_t()>& numberGenerator = zeroNumberGenerator) {
-        return Interpreter { std::chrono::microseconds(2), numberGenerator };
+    Interpreter createInterpreter(const Interpreter::Duration instructionDuration,
+                                  const Quirks quirks = Quirks::None,
+                                  const std::function<uint8_t()>& numberGenerator = zeroNumberGenerator) {
+        return Interpreter { instructionDuration, quirks, numberGenerator };
     }
 
-    Interpreter createInterpreter(const Interpreter::Duration instructionDuration,
+    Interpreter createInterpreter(const Quirks quirks,
                                   const std::function<uint8_t()>& numberGenerator = zeroNumberGenerator) {
-        return Interpreter { instructionDuration, numberGenerator };
+        return createInterpreter(std::chrono::microseconds(2), quirks, numberGenerator);
+    }
+
+    Interpreter createInterpreter(const std::function<uint8_t()>& numberGenerator = zeroNumberGenerator) {
+        return createInterpreter(Quirks::None, numberGenerator);
     }
 
     template <std::integral StartType, std::integral SizeType = uint16_t>

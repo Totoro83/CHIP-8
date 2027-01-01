@@ -27,18 +27,22 @@ namespace chip8 {
                 registers().vx(register1) -= value2;
                 registers().vx(VxRegister::VF) = value1 < value2 ? 0 : 1;
                 break;
-            case BinaryOperation::ShiftRight:
-                registers().vx(register1) = value2 >> 1;
-                registers().vx(VxRegister::VF) = value2 & 0x01;
+            case BinaryOperation::ShiftRight: {
+                const auto value = m_quirks == Quirks::ShiftQuirk ? value1 : value2;
+                registers().vx(register1) = value >> 1;
+                registers().vx(VxRegister::VF) = value & 0x01;
                 break;
-            case BinaryOperation::ShiftLeft:
-                registers().vx(register1) = value2 << 1;
-                registers().vx(VxRegister::VF) = value2 & 0x80 ? 1 : 0;
-                break;
+            }
             case BinaryOperation::SubtractInverted:
                 registers().vx(register1) = value2 - value1;
                 registers().vx(VxRegister::VF) = value2 < value1 ? 0 : 1;
                 break;
+            case BinaryOperation::ShiftLeft: {
+                const auto value = m_quirks == Quirks::ShiftQuirk ? value1 : value2;
+                registers().vx(register1) = value << 1;
+                registers().vx(VxRegister::VF) = value & 0x80 ? 1 : 0;
+                break;
+            }
         }
     }
 }

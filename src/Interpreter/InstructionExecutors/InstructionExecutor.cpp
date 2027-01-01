@@ -104,7 +104,7 @@ namespace chip8 {
                 const auto reg2 { getRegister(instruction, InstructionNibblePart::Bits4to7) };
                 const auto operation = static_cast<BinaryOperation>(
                     getNibble(instruction, InstructionNibblePart::Bits0To3));
-                const BinaryInstructionExecutor executor { hardware() };
+                const BinaryInstructionExecutor executor { hardware(), m_quirks };
                 executor(operation, reg1, reg2);
                 break;
             }

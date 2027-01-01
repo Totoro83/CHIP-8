@@ -1,5 +1,6 @@
 ﻿export module Interpreter:BinaryInstructionExecutor;
 import :GenericInstructionExecutor;
+import :Quirks;
 
 namespace chip8 {
     enum class BinaryOperation {
@@ -16,8 +17,10 @@ namespace chip8 {
 
     class BinaryInstructionExecutor final : GenericInstructionExecutor {
         public:
-            explicit BinaryInstructionExecutor(Hardware& hardware) : GenericInstructionExecutor { hardware } { }
+            BinaryInstructionExecutor(Hardware& hardware, Quirks quirks) :
+                GenericInstructionExecutor { hardware }, m_quirks(quirks) { }
 
             void operator()(BinaryOperation operation, VxRegister register1, VxRegister register2) const noexcept;
+            Quirks m_quirks;
     };
 }
