@@ -25,40 +25,42 @@ following characteristics in whatever solution is chosen:
 
 ## Decision
 
-Use SDL3 as the library for the frontend.
+Use [SDL3](https://www.libsdl.org/) as the library for the frontend.
 
 SDL is cross-platform, provides easy to use 2D rendering, audio support, and various input devices support. It also
-supports web browsers through Emscripten, and there exist libraries like Dear ImGui for UI development.
+supports web browsers through [Emscripten](https://emscripten.org/), and there exist libraries like
+[Dear ImGui](https://github.com/ocornut/imgui) for UI development.
 
 It's ease of use and the complete coverage of all the required and desirable features makes it a perfect choice
 for the frontend.
 
 ## Alternatives considered
 
-- SDL2
+- [SDL2](https://wiki.libsdl.org/SDL2/FrontPage)
     - Still quite supported and very mature
     - Supports all the required and optional features
     - Official support for WebAssembly
     - It is probably better to use SDL3 for a new project
     - There are features in SDL3, like `SDL_LOGICAL_PRESENTATION_INTEGER_SCALE`, that can be useful to simplify the
       frontend logic.
-- raylib
+- [raylib](https://www.raylib.com/)
     - Even simpler than SDL3
     - Supports all the required and optional features
     - Support for WebAssembly
     - There are various possibilities for UI, but they are worse than SDL3
         - Dear ImGui is supported, but the integration is less standardized than SDL3
-        - raygui is a perfectly integrated UI library, but it is less powerful than SDL3
-- SFML
+        - [raygui](https://github.com/raysan5/raygui) is a perfectly integrated UI library, but it is less powerful than
+          SDL3
+- [SFML](https://www.sfml-dev.org/)
     - Even simpler than SDL3
     - C++ (not C) library
     - There is no WebAssembly official support
-- Allegro
+- [Allegro](https://liballeg.org/)
     - Support for most of the features
     - Worse support for UI libraries than SDL3
     - Even if there is some support for WebAssembly, I'm not sure if it is official, and it is not as mature as with
       SDL3
-- Qt
+- [Qt](https://www.qt.io/)
     - Support for all the required and optional features
     - Probably too much for a chip8 interpreter
     - Not ideal for an in-game UI
