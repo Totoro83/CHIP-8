@@ -23,6 +23,14 @@
 - Copyright: Catch2 Authors
 - Usage: tests
 
+## CLI11
+
+- Repository: https://github.com/CLIUtils/CLI11
+- Version fetched by CMake: v2.5.0
+- License: BSD 3-Clause (https://github.com/CLIUtils/CLI11/blob/v2.5.0/LICENSE)
+- Copyright: CLI11 authors
+- Usage: command-line argument parsing
+
 ## Trompeloeil
 
 - Repository: https://github.com/rollbear/trompeloeil
