@@ -3,7 +3,7 @@
 #include <stack>
 export module Interpreter:InstructionExecutor;
 import :GenericInstructionExecutor;
-import :Quirks;
+import Quirks;
 
 namespace chip8 {
     enum class InstructionCategory {

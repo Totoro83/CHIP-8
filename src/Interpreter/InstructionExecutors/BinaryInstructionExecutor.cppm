@@ -1,6 +1,6 @@
 ﻿export module Interpreter:BinaryInstructionExecutor;
 import :GenericInstructionExecutor;
-import :Quirks;
+import Quirks;
 
 namespace chip8 {
     enum class BinaryOperation {

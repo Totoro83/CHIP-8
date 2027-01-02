@@ -1,4 +1,4 @@
-﻿export module Interpreter:Quirks;
+﻿export module Quirks;
 
 namespace chip8 {
     export enum class Quirks {

@@ -13,7 +13,7 @@ export import :Keys;
 export import :Timers;
 export import :Screen;
 export import :AdditionalInstructionEffect;
-export import :Quirks;
+export import Quirks;
 
 namespace chip8 {
     /** @brief The class representing the interpreter. */
@@ -22,7 +22,7 @@ namespace chip8 {
             /** @brief The type representing time intervals in the interpreter. */
             using Duration = std::chrono::duration<uintmax_t, std::ratio<1, 3'000'000'000>>;
 
-            explicit Interpreter(const Duration instructionDuration, Quirks quirks,
+            explicit Interpreter(const Duration instructionDuration, const Quirks quirks,
                                  std::function<uint8_t()> generator) :
                 m_randomGeneratorFunction { std::move(generator) }, m_instructionDuration(instructionDuration),
                 m_executor { m_hardware, m_randomGeneratorFunction, quirks } { }

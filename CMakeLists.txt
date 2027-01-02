@@ -14,6 +14,17 @@ if (NOT SDL3_FOUND)
     FetchContent_MakeAvailable(SDL3)
 endif ()
 
+# Find or fetch CLI11
+find_package(CLI11 CONFIG QUIET)
+if (NOT CLI11_FOUND)
+    include(FetchContent)
+    FetchContent_Declare(CLI11
+            GIT_REPOSITORY https://github.com/CLIUtils/CLI11.git
+            GIT_TAG v2.4.2
+            GIT_SHALLOW TRUE)
+    FetchContent_MakeAvailable(CLI11)
+endif ()
+
 # Warnings are errors
 add_compile_options(
         $<$<CXX_COMPILER_ID:MSVC>:/WX>
@@ -73,11 +84,11 @@ file(GLOB_RECURSE Frontend_MODULES CONFIGURE_DEPENDS
 target_sources(Frontend PUBLIC FILE_SET CXX_MODULES FILES ${Frontend_MODULES})
 
 target_include_directories(Frontend PUBLIC src/Frontend)
-target_link_libraries(Frontend PUBLIC Interpreter Common PRIVATE SDL3::SDL3)
+target_link_libraries(Frontend PUBLIC Interpreter Common PRIVATE SDL3::SDL3 CLI11::CLI11)
 
 # Executable
 add_executable(CHIP-8 src/main.cpp)
-target_link_libraries(CHIP-8 PRIVATE Frontend Interpreter)
+target_link_libraries(CHIP-8 PRIVATE Frontend Interpreter CLI11::CLI11)
 
 # Copy SDL3 DLLs to the executable directory
 if (WIN32 AND TARGET SDL3::SDL3-shared)
